@@ -1,0 +1,2 @@
+import type { Config } from 'tailwindcss';
+export default { content: ['./index.html','./src/**/*.{ts,tsx}'], theme: { extend: { colors: { background: 'hsl(var(--background))', foreground: 'hsl(var(--foreground))', primary: { DEFAULT: 'hsl(var(--primary))', foreground: 'hsl(var(--primary-foreground))' }, muted: 'hsl(var(--muted))', border: 'hsl(var(--border))', accent: 'hsl(var(--accent))' }, borderRadius: { lg: 'var(--radius)' } } }, plugins: [] } satisfies Config;

@@ -1,0 +1,2 @@
+import {test,expect} from '@playwright/test';
+test('public storefront and protected routes fail closed',async({page})=>{await page.goto('/');await expect(page.getByRole('heading',{name:/Your everyday essentials/})).toBeVisible();for(const url of ['/account','/employee/dashboard','/admin/dashboard']){await page.goto(url);await expect(page.getByRole('heading',{name:'Access unavailable'})).toBeVisible();}});

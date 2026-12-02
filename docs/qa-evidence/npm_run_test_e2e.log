@@ -1,0 +1,5 @@
+
+> smartmart@0.8.0 test:e2e
+> playwright test
+
+error: unknown command 'test'

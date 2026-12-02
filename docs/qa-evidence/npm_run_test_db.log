@@ -1,0 +1,5 @@
+
+> smartmart@0.8.0 test:db
+> supabase test db
+
+sh: 1: supabase: not found

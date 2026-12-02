@@ -1,0 +1,13 @@
+export type Category={id:string;parent_id:string|null;name:string;slug:string;description:string|null;sort_order:number};
+export type Brand={id:string;name:string;slug:string};
+export type CatalogItem={variant_id:string;product_id:string;slug:string;name:string;description:string|null;category_name:string;category_slug:string;brand_name:string|null;variant_name:string;unit:string;mrp_minor:number;selling_price_minor:number;available_quantity:number;image_path:string|null;image_alt:string|null;total_count:number};
+export type CatalogFilters={query?:string;category?:string;brand?:string;min?:number;max?:number;inStock?:boolean;deals?:boolean;featured?:boolean;slug?:string;variants?:string[];sort?:string;limit?:number;offset?:number};
+export type SavedItem={variant_id:string;quantity:number;product:CatalogItem|null};
+export type Address={id:string;label:string;recipient_name:string;phone:string;address_line_1:string;address_line_2:string|null;landmark:string|null;city:string;state:string;postcode:string;is_default:boolean};
+export type AddressInput=Omit<Address,'id'|'is_default'>;
+export type Profile={full_name:string;phone:string|null;preferred_language:'en'|'te'|'hi'};
+export type Order={id:string;order_number:string;status:string;payment_status:string;payment_method:string;total_minor:number;subtotal_minor:number;discount_minor:number;tax_minor:number;delivery_fee_minor:number;created_at:string};
+export type OrderItem={id:string;product_name_snapshot:string;unit_snapshot:string;quantity:number;line_total_minor:number};
+export type OrderEvent={id:string;new_status:string;created_at:string};
+export type Invoice={id:string;invoice_number:string;document_path:string|null};
+export type Review={rating:number;body:string|null;created_at:string};

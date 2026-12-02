@@ -1,0 +1,2 @@
+import {admin,customer,json,provider,record,rpc,serve,uuid} from '../_shared/http.ts';
+serve(async req=>{const actor=await customer(req);const b=await json(req);const data=await rpc<{provider_order_id:string;amount_minor:number}>(admin(),'admin_reconcile_info',{p_actor:actor.id,p_order:uuid(b.orderId)});const results=[];for(const e of await provider('razorpay').reconcile(data.provider_order_id,data.amount_minor))results.push(await record(e));return {results};});

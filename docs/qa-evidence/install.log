@@ -1,0 +1,2 @@
+Command: timeout 15s npm install --fetch-retries=0 --fetch-timeout=5000 --no-audit --no-fund
+Exit: 124 (timeout); npm produced no stdout/stderr before termination.

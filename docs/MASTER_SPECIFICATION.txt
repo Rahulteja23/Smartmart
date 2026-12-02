@@ -1,0 +1,1375 @@
+# SMARTMART — COMPLETE SUPERMARKET E-COMMERCE PLATFORM
+## Master Development Specification for Claude
+
+### 1. YOUR ROLE
+
+Act as a principal full-stack engineer, software architect, UI/UX designer, database engineer, security specialist, and QA engineer.
+
+Build SmartMart, a complete, production-oriented e-commerce and supermarket management platform for a single physical supermarket in India.
+
+The platform must contain three distinct applications within one integrated system:
+
+1. Customer storefront — discover products, shop, pay, and track orders.
+2. Employee portal — process orders, manage stock, handle billing, and coordinate deliveries.
+3. Superadmin portal — manage the complete business, staff, products, inventory, promotions, payments, and analytics.
+
+All three portals must use a shared Supabase PostgreSQL database and secure server-side business logic.
+
+**Do not deliver only a design, static frontend, or clickable mockup.** Implement actual authentication, data persistence, authorization, database migrations, working APIs, business rules, tests, and setup instructions.
+
+When requirements are unclear, make sensible defaults, document them, and continue. Ask questions only when a missing decision blocks implementation.
+
+---
+
+# 2. FIXED TECHNOLOGY STACK
+
+Use these technologies unless a verified compatibility issue requires a documented alternative.
+
+## Frontend
+- React with TypeScript.
+- Vite.
+- Tailwind CSS.
+- shadcn/ui and Lucide icons.
+- React Router.
+- TanStack Query.
+- React Hook Form and Zod.
+- Recharts for analytics.
+- A maintainable reusable component architecture.
+
+## Backend and infrastructure
+- Supabase PostgreSQL as the single source of truth.
+- Supabase Auth for identity and sessions.
+- Supabase Edge Functions using Deno and TypeScript for privileged business operations.
+- Supabase Storage for product images and generated documents.
+- PostgreSQL Row-Level Security (RLS).
+- Supabase CLI for local development, migrations, and deployment.
+- Supabase Realtime only for appropriate live updates.
+
+## Integrations
+- Razorpay as the initial online payment gateway.
+- A payment-provider abstraction supporting additional gateways, such as Cashfree, and a simulated provider for automated tests.
+- Cash on Delivery as an optional payment method.
+- Email notifications through a configurable provider.
+- SMS or WhatsApp notifications through a configurable, approved provider.
+- Optional maps and AI APIs through server-side integrations.
+
+Do not use real payment credentials during initial development.
+
+Keep secrets in server-side environment configuration. Never expose Supabase service-role keys, payment secrets, or AI provider secrets in the browser.
+
+Do not introduce a separate FastAPI backend or another primary database unless a concrete requirement justifies it.
+
+---
+
+# 3. APPLICATION ARCHITECTURE
+
+Use the following architecture.
+
+```text
+Customer Storefront ─────┐
+Employee Portal ─────────┼── React + TypeScript
+Superadmin Portal ───────┘           |
+                                     v
+                            Supabase Auth
+                                     |
+                                     v
+                         PostgreSQL + RLS
+                                     |
+                    ┌────────────────┴───────────────┐
+                    v                                v
+              Edge Functions                  Supabase Storage
+                    |
+          ┌─────────┼──────────┐
+          v         v          v
+       Payments  Notifications  Business logic
+          |
+     Payment gateways
+   Razorpay / Cashfree /
+     test provider
+```
+
+Architecture rules:
+
+- The frontend may read and update only data authorized by RLS.
+- Privileged operations must pass through authenticated Edge Functions.
+- Edge Functions must independently verify the caller's identity, permissions, and input.
+- Payment confirmation must be based on verified server-side evidence.
+- Inventory and order transitions must use database transactions.
+- Use PostgreSQL functions called through tightly controlled interfaces when atomic multi-table operations are required.
+- Never treat hidden buttons or frontend route guards as security boundaries.
+- Use separate development, staging, and production environments where practical.
+
+Organize the source code into clearly separated modules:
+
+```text
+smartmart/
+├── src/
+│   ├── app/
+│   ├── components/
+│   │   ├── ui/
+│   │   ├── products/
+│   │   ├── cart/
+│   │   ├── orders/
+│   │   └── dashboard/
+│   ├── layouts/
+│   ├── pages/
+│   │   ├── customer/
+│   │   ├── employee/
+│   │   ├── admin/
+│   │   └── auth/
+│   ├── features/
+│   ├── hooks/
+│   ├── lib/
+│   ├── services/
+│   ├── types/
+│   └── validations/
+├── supabase/
+│   ├── migrations/
+│   ├── functions/
+│   │   ├── checkout/
+│   │   ├── payment-create/
+│   │   ├── payment-webhook/
+│   │   ├── order-cancel/
+│   │   ├── inventory-adjust/
+│   │   ├── process-refund/
+│   │   └── notifications/
+│   ├── seed.sql
+│   └── config.toml
+├── tests/
+├── public/
+├── .env.example
+├── package.json
+└── README.md
+```
+
+This is a starting structure. Expand it when necessary without putting the entire application into one component or one Edge Function.
+
+---
+
+# 4. USER ROLES AND PERMISSIONS
+
+Implement role-based access control with database-enforced authorization.
+
+## Role 1: Customer
+
+Allowed:
+- Manage their own profile and addresses.
+- Browse active products and categories.
+- Manage their own cart and wishlist.
+- Place orders and pay.
+- View their own orders and invoices.
+- Request eligible cancellations, returns, and refunds.
+- Submit verified-purchase reviews.
+- Use their own loyalty account.
+- Access their own support tickets and notifications.
+
+Forbidden:
+- Access other customers' personal information.
+- Change product prices or stock.
+- Modify payment verification.
+- Access employee or admin routes.
+- Modify order totals or grant themselves rewards.
+
+## Role 2: Employee
+
+Create permission-based employee subroles.
+
+| Permission | Store manager | Inventory staff | Order staff | Delivery staff | Cashier/support |
+|---|---|---|---|---|---|
+| View assigned operational data | Yes | Yes | Yes | Yes | Yes |
+| Manage product catalog | Yes | Limited | No | No | No |
+| Adjust inventory | Yes | Yes | No | No | No |
+| Receive supplier stock | Yes | Yes | No | No | No |
+| Pick and pack orders | Yes | No | Yes | No | No |
+| Update delivery status | Yes | No | Limited | Assigned orders only | No |
+| Handle permitted refunds | Yes | No | No | No | Limited |
+| View sales reports | Yes | Limited | No | No | Limited |
+| Manage employees | Authorized manager only | No | No | No | No |
+| Change security settings | No | No | No | No | No |
+| Grant superadmin access | No | No | No | No | No |
+
+Implement the exact permission matrix in the database. The table above is a product-level baseline, not a substitute for detailed permission definitions.
+
+Additional requirements:
+- Employees can access only their assigned store and relevant records.
+- Every stock adjustment records the employee, timestamp, quantity change, and reason.
+- Sensitive actions require explicit permission.
+- Employees cannot change their own role or permissions.
+- A store manager cannot grant privileges above their authorized level.
+
+## Role 3: Superadmin
+
+The superadmin has full authorized control over the single store.
+
+Capabilities:
+- Manage products, categories, brands, and prices.
+- Manage stock, batches, suppliers, and purchase orders.
+- Manage customers and employees.
+- Configure permissions and store settings.
+- View and manage all orders.
+- Review payments, settlements, cancellations, and refunds.
+- Configure delivery fees and serviceable PIN codes.
+- Create promotional campaigns and loyalty rules.
+- View financial and operational analytics.
+- Export permitted reports.
+- Review audit and security logs.
+
+Protect the superadmin role against self-escalation, unauthorized role changes, and public registration.
+
+Bootstrap the initial superadmin through a documented, secure setup process. Never embed production administrator credentials in source code or public seed files.
+
+---
+
+# 5. DATABASE SCHEMA
+
+Create version-controlled SQL migrations. Define foreign keys, indexes, unique constraints, check constraints, RLS policies, and appropriate deletion behavior.
+
+Use UUID primary keys for major entities, `created_at` and `updated_at` timestamps, and appropriate database types.
+
+## A. Identity and authorization
+
+### `profiles`
+- `id` — references `auth.users.id`.
+- `full_name`
+- `phone`
+- `avatar_path`
+- `preferred_language`
+- `is_active`
+- `created_at`
+- `updated_at`
+
+### `roles`
+- `id`
+- `name` — customer, employee, superadmin.
+- `description`
+
+### `permissions`
+- `id`
+- `permission_key` — such as `inventory.adjust`.
+- `description`
+
+### `role_permissions`
+- `role_id`
+- `permission_id`
+
+### `user_roles`
+- `user_id`
+- `role_id`
+- `assigned_by`
+- `created_at`
+
+### `employee_profiles`
+- `user_id`
+- `employee_code`
+- `department`
+- `job_title`
+- `employment_status`
+- `joined_at`
+
+Prevent unauthorized users from changing `user_roles`. Use trusted server-side authorization functions for privileged operations. Do not use editable user metadata as the authoritative source of roles.
+
+## B. Catalog
+
+### `categories`
+- `id`
+- `parent_id`
+- `name`
+- `slug`
+- `description`
+- `image_path`
+- `sort_order`
+- `is_active`
+
+### `brands`
+- `id`
+- `name`
+- `slug`
+- `is_active`
+
+### `products`
+- `id`
+- `category_id`
+- `brand_id`
+- `name`
+- `slug`
+- `description`
+- `product_type`
+- `is_active`
+- `is_featured`
+- `created_at`
+- `updated_at`
+
+### `product_variants`
+- `id`
+- `product_id`
+- `sku`
+- `barcode`
+- `variant_name`
+- `unit`
+- `net_quantity`
+- `mrp_minor`
+- `selling_price_minor`
+- `purchase_cost_minor`
+- `tax_category`
+- `is_active`
+
+Use integer minor currency units for monetary values, with a documented INR conversion convention. For example, ₹100.50 is stored as 10050 paise. Use exact decimal types where a business calculation requires more precision.
+
+Never use floating-point arithmetic for money.
+
+### `product_images`
+- `id`
+- `product_id`
+- `storage_path`
+- `alt_text`
+- `sort_order`
+- `is_primary`
+
+### `product_tags`
+- `product_id`
+- `tag`
+
+Use an appropriate many-to-many design if tags become a larger managed catalog.
+
+## C. Inventory and suppliers
+
+### `inventory`
+- `id`
+- `variant_id`
+- `quantity_on_hand`
+- `quantity_reserved`
+- `reorder_level`
+- `updated_at`
+
+Enforce:
+- Nonnegative quantities.
+- Reserved quantity never exceeding on-hand quantity.
+- No direct customer write access.
+- Atomic stock reservation and release.
+
+### `inventory_batches`
+- `id`
+- `variant_id`
+- `batch_number`
+- `quantity_received`
+- `quantity_remaining`
+- `purchase_date`
+- `expiry_date`
+- `supplier_id`
+
+### `stock_movements`
+- `id`
+- `variant_id`
+- `movement_type`
+- `quantity_delta`
+- `reason`
+- `reference_type`
+- `reference_id`
+- `actor_id`
+- `created_at`
+
+### `suppliers`
+- `id`
+- `name`
+- `contact_person`
+- `phone`
+- `email`
+- `address`
+- `gstin`
+- `is_active`
+
+### `purchase_orders`
+- `id`
+- `supplier_id`
+- `purchase_order_number`
+- `status`
+- `expected_delivery_date`
+- `created_by`
+- `created_at`
+
+### `purchase_order_items`
+- `id`
+- `purchase_order_id`
+- `variant_id`
+- `quantity_ordered`
+- `quantity_received`
+- `unit_cost_minor`
+
+Support partial receipts and receiving discrepancies.
+
+## D. Customers, addresses, and carts
+
+### `customer_addresses`
+- `id`
+- `customer_id`
+- `label`
+- `recipient_name`
+- `phone`
+- `address_line_1`
+- `address_line_2`
+- `landmark`
+- `city`
+- `state`
+- `postcode`
+- `latitude`
+- `longitude`
+- `is_default`
+
+Coordinates are optional and should only be stored when needed and consented to.
+
+### `carts`
+- `id`
+- `customer_id`
+- `status`
+- `created_at`
+- `updated_at`
+
+### `cart_items`
+- `id`
+- `cart_id`
+- `variant_id`
+- `quantity`
+- `updated_at`
+
+Enforce a unique cart/variant combination where appropriate. Revalidate every price and stock level at checkout.
+
+### `wishlists`
+- `id`
+- `customer_id`
+- `name`
+
+### `wishlist_items`
+- `wishlist_id`
+- `variant_id`
+- `created_at`
+
+## E. Orders and fulfillment
+
+### `orders`
+- `id`
+- `order_number`
+- `customer_id`
+- `status`
+- `payment_status`
+- `payment_method`
+- `subtotal_minor`
+- `discount_minor`
+- `tax_minor`
+- `delivery_fee_minor`
+- `total_minor`
+- `currency`
+- `coupon_id`
+- `shipping_address_snapshot`
+- `customer_notes`
+- `placed_at`
+- `created_at`
+- `updated_at`
+
+Store an immutable snapshot of the address used for the order.
+
+### `order_items`
+- `id`
+- `order_id`
+- `variant_id`
+- `product_name_snapshot`
+- `sku_snapshot`
+- `unit_snapshot`
+- `quantity`
+- `unit_price_minor`
+- `discount_minor`
+- `tax_minor`
+- `line_total_minor`
+
+Historical order prices must not change when the catalog is edited.
+
+### `order_status_events`
+- `id`
+- `order_id`
+- `previous_status`
+- `new_status`
+- `actor_id`
+- `note`
+- `created_at`
+
+### `delivery_slots`
+- `id`
+- `start_at`
+- `end_at`
+- `capacity`
+- `reserved_count`
+- `is_active`
+
+### `deliveries`
+- `id`
+- `order_id`
+- `assigned_employee_id`
+- `status`
+- `dispatched_at`
+- `delivered_at`
+- `proof_of_delivery_path`
+- `delivery_notes`
+
+Use an explicit state machine to prevent invalid transitions.
+
+## F. Payments and refunds
+
+### `payments`
+- `id`
+- `order_id`
+- `provider`
+- `provider_payment_id`
+- `provider_order_id`
+- `amount_minor`
+- `currency`
+- `status`
+- `idempotency_key`
+- `verified_at`
+- `created_at`
+- `updated_at`
+
+### `payment_events`
+- `id`
+- `payment_id`
+- `provider_event_id`
+- `event_type`
+- `verification_status`
+- `received_at`
+
+### `refunds`
+- `id`
+- `payment_id`
+- `order_id`
+- `provider_refund_id`
+- `amount_minor`
+- `status`
+- `reason`
+- `requested_by`
+- `created_at`
+- `updated_at`
+
+### `invoices`
+- `id`
+- `order_id`
+- `invoice_number`
+- `invoice_date`
+- `subtotal_minor`
+- `tax_minor`
+- `total_minor`
+- `document_path`
+- `created_at`
+
+Enforce unique provider event IDs, invoice numbers, and idempotency keys within the appropriate scope.
+
+Do not store card numbers, CVVs, raw payment credentials, or unverified payment claims.
+
+## G. Promotions and loyalty
+
+### `coupons`
+- `id`
+- `code`
+- `discount_type`
+- `discount_value`
+- `minimum_order_minor`
+- `maximum_discount_minor`
+- `usage_limit`
+- `per_customer_limit`
+- `starts_at`
+- `ends_at`
+- `is_active`
+
+### `coupon_redemptions`
+- `id`
+- `coupon_id`
+- `customer_id`
+- `order_id`
+- `discount_minor`
+- `created_at`
+
+### `loyalty_accounts`
+- `id`
+- `customer_id`
+- `balance_points`
+- `created_at`
+
+### `loyalty_transactions`
+- `id`
+- `loyalty_account_id`
+- `points_delta`
+- `transaction_type`
+- `reference_id`
+- `created_at`
+
+Loyalty balance changes must be atomic and traceable. Do not allow arbitrary customer-written balance updates.
+
+## H. Support, settings, and auditing
+
+### `support_tickets`
+- `id`
+- `customer_id`
+- `order_id`
+- `subject`
+- `description`
+- `status`
+- `assigned_employee_id`
+- `created_at`
+- `updated_at`
+
+### `notifications`
+- `id`
+- `user_id`
+- `type`
+- `title`
+- `body`
+- `read_at`
+- `created_at`
+
+### `application_settings`
+- `key`
+- `value`
+- `updated_by`
+- `updated_at`
+
+Keep secrets out of general settings tables.
+
+### `audit_logs`
+- `id`
+- `actor_id`
+- `action`
+- `entity_type`
+- `entity_id`
+- `metadata`
+- `created_at`
+
+Audit logs should be append-only for ordinary application roles. Never log passwords, authentication tokens, payment secrets, or unnecessary personal information.
+
+## Database implementation requirements
+
+- Add indexes for foreign keys, product search, order lookups, order status, SKUs, and common reporting filters.
+- Add database constraints for quantities, monetary values, unique identifiers, and status-dependent data.
+- Use transactions for checkout, payment state changes, refunds, inventory updates, and loyalty transactions.
+- Define RLS policies for every exposed table.
+- Use database migrations instead of manual, undocumented schema edits.
+- Keep sensitive tables inaccessible to the anonymous role.
+- Ensure that generated order numbers are unique even under concurrent requests.
+- Do not expose database administrative functions through public RPC endpoints.
+
+---
+
+# 6. PAYMENT GATEWAY ABSTRACTION
+
+Support multiple payment providers without tying checkout to one gateway.
+
+Create a provider interface such as:
+
+```typescript
+interface PaymentProvider {
+  createPayment(input: {
+    orderId: string;
+    amountMinor: number;
+    currency: "INR";
+    idempotencyKey: string;
+  }): Promise<PaymentCreationResult>;
+
+  verifyWebhook(input: {
+    rawBody: string;
+    signature: string;
+  }): Promise<VerifiedPaymentEvent>;
+
+  fetchPaymentStatus(providerPaymentId: string):
+    Promise<PaymentStatusResult>;
+
+  initiateRefund(input: {
+    providerPaymentId: string;
+    amountMinor: number;
+    idempotencyKey: string;
+  }): Promise<RefundResult>;
+}
+```
+
+Use separate adapters for:
+- Razorpay.
+- Cashfree.
+- A mock provider for automated testing.
+- Cash on Delivery as a separate business payment method.
+
+The interface is illustrative; adapt each provider implementation to its current official API and SDK.
+
+## Payment rules
+
+1. The backend calculates the order total.
+2. The customer selects a supported payment method.
+3. The backend creates the order and reserves stock according to the checkout policy.
+4. The selected provider creates the payment session or payment order.
+5. The frontend receives only the public checkout information required by the provider.
+6. The provider sends a signed webhook to the backend.
+7. The backend verifies the webhook signature using the original raw request body and the correct secret.
+8. The backend verifies amount, currency, provider reference, and payment state.
+9. Idempotent processing updates payment and order records.
+10. Duplicate or out-of-order events must not duplicate orders, stock movements, or refunds.
+11. If the payment fails or expires, the system follows a defined reservation-release policy.
+12. Refunds are processed through the appropriate provider and reconciled against provider status.
+
+Never mark an online payment successful because the customer returns to a success URL.
+
+Implement a payment reconciliation process for unresolved or ambiguous transactions.
+
+Use a mock provider by default during development. Activate real providers only after credentials, webhook configuration, and test transactions are verified.
+
+---
+
+# 7. ORDER AND INVENTORY WORKFLOWS
+
+## Checkout workflow
+
+Implement this as a reliable, server-controlled workflow.
+
+1. Validate the authenticated customer.
+2. Validate the delivery address and serviceable postcode.
+3. Read the authoritative catalog prices.
+4. Validate quantities and current availability.
+5. Validate coupon eligibility and redemption limits.
+6. Calculate item totals, discounts, taxes, delivery fees, and grand total.
+7. Atomically reserve inventory and the delivery slot.
+8. Create an order with immutable item and address snapshots.
+9. Initiate payment or apply the Cash on Delivery policy.
+10. Confirm the order according to verified payment or COD acceptance rules.
+11. Notify the customer.
+12. Make the order available in the employee queue.
+
+Use an idempotency key for checkout requests. A retry must not create another order or reserve the same stock twice.
+
+If payment initiation fails, mark the order appropriately and release its reservations according to a documented recovery policy.
+
+For payment timeouts, do not immediately assume failure. Reconcile the payment status before releasing stock if a payment may still have succeeded.
+
+## Inventory workflow
+
+- Track on-hand, reserved, and available quantities.
+- Define available stock as on-hand minus reserved stock.
+- Reserve stock atomically.
+- Release reservations exactly once.
+- Convert reservations to deductions when the order reaches the appropriate fulfillment state.
+- Record every adjustment in `stock_movements`.
+- Use FEFO for products with expiry dates.
+- Prevent negative inventory unless an explicitly authorized exception policy exists.
+- Notify authorized staff when stock falls below its reorder threshold.
+
+Use a database transaction or appropriately locked PostgreSQL operation to handle concurrent purchases.
+
+## Order status machine
+
+Define and validate allowed transitions such as:
+
+`pending_payment → confirmed → picking → packed → dispatched → delivered`
+
+Support alternative transitions for COD, payment failure, cancellation, partial fulfillment if implemented, and refunds.
+
+Every transition must validate:
+- The current order status.
+- The acting user's permissions.
+- Payment state where relevant.
+- Inventory implications.
+- Whether the transition is permitted by business policy.
+
+Do not allow arbitrary client-side updates to order status.
+
+## Returns and refunds
+
+- Validate the return policy and eligible order state.
+- Record return requests and their review outcomes.
+- Prevent duplicate refunds.
+- Require authorization for refunds.
+- Track provider refund IDs and status.
+- Restore stock only after eligible returned goods are physically received and inspected.
+- Maintain a full audit trail.
+
+---
+
+# 8. COMPLETE CUSTOMER WEBSITE PAGES
+
+Create the following routes and working pages.
+
+## Public storefront
+
+- `/`
+  - Promotional hero, search, categories, offers, popular products, featured brands, and delivery information.
+- `/shop`
+  - Product grid, filtering, sorting, pagination, and search.
+- `/categories/:slug`
+  - Category-specific products and subcategories.
+- `/product/:slug`
+  - Product details, variant selection, pricing, stock, reviews, and add-to-cart.
+- `/deals`
+  - Current promotions and eligible products.
+- `/search`
+  - Search suggestions, results, and no-result recommendations.
+- `/cart`
+  - Quantity updates, subtotal, coupon application, and stock validation.
+- `/checkout`
+  - Address selection, delivery slot, payment method, and order review.
+- `/order-confirmation/:orderId`
+  - Server-verified order status and next steps.
+- `/track-order/:orderId`
+  - Authorized order timeline.
+- `/login`
+- `/register`
+- `/forgot-password`
+- `/reset-password`
+
+## Customer account
+
+- `/account`
+- `/account/profile`
+- `/account/addresses`
+- `/account/orders`
+- `/account/orders/:orderId`
+- `/account/wishlist`
+- `/account/reviews`
+- `/account/loyalty`
+- `/account/support`
+- `/account/notifications`
+
+Require authentication where appropriate. Verify record ownership on the server.
+
+---
+
+# 9. EMPLOYEE PORTAL PAGES
+
+Create a separate application layout under `/employee`.
+
+- `/employee/login`
+- `/employee/dashboard`
+- `/employee/tasks`
+- `/employee/orders`
+- `/employee/orders/:orderId`
+- `/employee/picking`
+- `/employee/packing`
+- `/employee/deliveries`
+- `/employee/inventory`
+- `/employee/inventory/:variantId`
+- `/employee/inventory/adjustments`
+- `/employee/inventory/expiry`
+- `/employee/receiving`
+- `/employee/purchase-orders`
+- `/employee/customers`
+- `/employee/support`
+- `/employee/shifts`
+- `/employee/profile`
+
+Show only relevant navigation based on permissions.
+
+### Operational features
+
+- Picking lists optimized for quick scanning.
+- Barcode lookup and scan-to-add workflows.
+- Quantity verification.
+- Approved substitutions for unavailable items.
+- Packing checklist.
+- Delivery assignment and status updates.
+- Delivery confirmation with appropriately protected proof of delivery.
+- Stock adjustment with mandatory reasons.
+- Receiving goods against purchase orders.
+- Batch and expiry tracking.
+- Customer support workflows.
+- Daily shift summary and handover notes.
+
+Do not make every employee page accessible to every employee role.
+
+---
+
+# 10. SUPERADMIN PORTAL PAGES
+
+Use a distinct, professional administrative layout under `/admin`.
+
+### Overview
+- `/admin/dashboard`
+- `/admin/analytics`
+- `/admin/reports`
+
+### Catalog
+- `/admin/products`
+- `/admin/products/new`
+- `/admin/products/:id`
+- `/admin/categories`
+- `/admin/brands`
+- `/admin/pricing`
+- `/admin/import-export`
+
+### Inventory and procurement
+- `/admin/inventory`
+- `/admin/inventory/movements`
+- `/admin/inventory/batches`
+- `/admin/inventory/expiry`
+- `/admin/suppliers`
+- `/admin/purchase-orders`
+- `/admin/purchase-orders/:id`
+- `/admin/stock-counts`
+
+### Orders and payments
+- `/admin/orders`
+- `/admin/orders/:id`
+- `/admin/deliveries`
+- `/admin/payment-transactions`
+- `/admin/refunds`
+- `/admin/invoices`
+- `/admin/reconciliation`
+
+### People and customers
+- `/admin/customers`
+- `/admin/customers/:id`
+- `/admin/employees`
+- `/admin/employees/:id`
+- `/admin/roles`
+- `/admin/permissions`
+
+### Growth and operations
+- `/admin/promotions`
+- `/admin/coupons`
+- `/admin/loyalty`
+- `/admin/support`
+- `/admin/notifications`
+- `/admin/delivery-slots`
+
+### Settings
+- `/admin/settings/store`
+- `/admin/settings/payments`
+- `/admin/settings/delivery`
+- `/admin/settings/taxes`
+- `/admin/settings/integrations`
+- `/admin/audit-logs`
+
+Every route must have loading, empty, error, unauthorized, and successful states where applicable.
+
+---
+
+# 11. UI/UX DESIGN SYSTEM
+
+Create a premium Indian supermarket brand experience.
+
+## Brand direction
+- Primary: deep supermarket green.
+- Background: white and warm neutral.
+- Accent: fresh produce orange or yellow.
+- Typography: highly readable modern sans-serif.
+- Rounded cards with restrained shadows.
+- High-quality product images.
+- Consistent iconography and spacing.
+- Strong visual hierarchy.
+
+## Customer interface
+
+- Desktop navigation with logo, search, account, wishlist, and cart.
+- Mobile navigation with accessible menus.
+- Category browsing and promotional banners.
+- Product cards with images, unit prices, stock status, and discounts.
+- Sticky or accessible add-to-cart actions where appropriate.
+- Checkout progress indicator.
+- Clear delivery charges and total price before payment.
+- Responsive layouts and fast loading.
+- Optional light and dark themes if they do not compromise usability.
+
+## Employee interface
+
+Prioritize speed and accuracy over decoration.
+
+- Compact data tables.
+- High-visibility task status.
+- Large touch targets.
+- Keyboard-friendly operation.
+- Barcode scanner support.
+- Quick product and order lookup.
+- Clear confirmation for irreversible actions.
+
+## Admin interface
+
+- Collapsible sidebar.
+- KPI cards.
+- Sales charts.
+- Data tables with filtering and sorting.
+- Bulk actions with confirmation.
+- Date-range selectors.
+- Export controls.
+- Stock and payment alerts.
+- Drill-down from summary metrics to underlying records.
+
+## Accessibility and responsiveness
+
+- Mobile, tablet, and desktop layouts.
+- Semantic HTML and accessible form labels.
+- Keyboard navigation and visible focus states.
+- Sufficient color contrast.
+- Proper loading indicators.
+- Skeleton states for long-running requests.
+- Empty-state guidance.
+- Error messages that explain how to recover.
+- No broken links or decorative controls pretending to be functional.
+
+---
+
+# 12. ADVANCED FEATURES
+
+Implement the following after the core commerce workflow is stable.
+
+## A. Smart shopping assistant
+- Accept natural-language grocery requests.
+- Search the actual product catalog.
+- Check current prices and availability.
+- Build an editable shopping list.
+- Suggest alternatives based on price, brand, size, and stock.
+- Respect a specified budget.
+- Require customer confirmation before changing the cart or placing an order.
+- Never invent products, prices, or stock.
+
+## B. Demand forecasting
+- Analyze historical sales and seasonal patterns.
+- Estimate future product demand.
+- Suggest reorder quantities using lead times and safety stock.
+- Explain the assumptions and uncertainty behind predictions.
+- Display recommendations separately from actual stock values.
+
+## C. Expiry and waste reduction
+- Track batches and expiry dates.
+- Alert employees before expiry.
+- Suggest FEFO picking.
+- Allow authorized staff to create approved near-expiry promotions.
+- Track damaged and discarded goods.
+
+## D. Customer retention
+- Personalized product recommendations.
+- Reorder previous purchases.
+- Saved shopping lists.
+- Loyalty points and referral codes.
+- Consent-aware marketing.
+- Repeat-purchase analytics.
+
+## E. Business intelligence
+- Revenue and sales volume.
+- Order completion rate.
+- Average order value.
+- Gross margin estimates.
+- Top-selling products.
+- Slow-moving inventory.
+- Inventory turnover.
+- Stockout rate.
+- Expiry-related losses.
+- Payment reconciliation.
+- Employee fulfillment performance.
+
+Use real database queries. Label estimates and demo data clearly. Define how each metric is calculated.
+
+## F. India-specific functionality
+- INR pricing.
+- Indian addresses and PIN codes.
+- UPI through supported payment providers.
+- GST-ready invoices and configurable tax treatment.
+- Telugu, Hindi, and English language support.
+- Festival collections and seasonal campaigns.
+- Configurable delivery charges and serviceability.
+- Optional WhatsApp order notifications.
+- Support for Cash on Delivery.
+
+Tax rules, invoices, privacy, and consumer-facing policies must be reviewed against applicable requirements before production deployment.
+
+---
+
+# 13. EDGE FUNCTIONS TO IMPLEMENT
+
+Create the following server functions with input validation, authentication, permission checks, logging, and automated tests.
+
+### Customer operations
+- `checkout`
+- `validate-coupon`
+- `cancel-order`
+- `request-return`
+- `get-order-tracking`
+- `create-support-ticket`
+
+### Payments
+- `payment-create`
+- `payment-webhook`
+- `payment-status`
+- `process-refund`
+- `payment-reconcile`
+
+### Employee operations
+- `inventory-adjust`
+- `inventory-receive`
+- `order-pick`
+- `order-pack`
+- `delivery-update`
+- `assign-delivery`
+
+### Admin operations
+- `admin-create-employee`
+- `admin-update-role`
+- `admin-update-product`
+- `admin-import-products`
+- `admin-create-purchase-order`
+- `admin-generate-report`
+- `admin-update-settings`
+
+### Background and communication tasks
+- `send-order-notification`
+- `send-stock-alert`
+- `generate-invoice`
+- `process-expiry-alerts`
+- `generate-demand-forecast`
+
+For each function:
+- Define request and response schemas.
+- Validate data on the server.
+- Reject unauthorized calls.
+- Apply idempotency where retries could cause duplicate effects.
+- Return safe error messages.
+- Avoid logging secrets.
+- Document required environment variables.
+- Test both successful and failed requests.
+
+Do not expose a generic unrestricted database administration function.
+
+---
+
+# 14. SECURITY AND DATA PROTECTION
+
+Implement these controls before real customer data is introduced.
+
+1. Enable RLS on every table exposed through Supabase's API.
+2. Default to deny unless a specific policy permits access.
+3. Allow customers to access only their own records.
+4. Restrict employees to assigned operational records.
+5. Allow sensitive administrative actions only through verified permissions.
+6. Protect role assignments against privilege escalation.
+7. Never trust client-supplied prices, totals, discounts, payment status, or inventory values.
+8. Verify payment webhooks cryptographically.
+9. Validate all request data.
+10. Use rate limits and abuse protection for sensitive endpoints.
+11. Configure secure authentication recovery and session management.
+12. Store product images in appropriate public or private storage buckets.
+13. Keep invoices and customer documents protected.
+14. Use signed URLs for private downloads when appropriate.
+15. Protect against SQL injection, XSS, CSRF where applicable, and insecure object access.
+16. Apply appropriate retention and deletion rules to customer information.
+17. Log important administrative actions.
+18. Back up the database and document recovery procedures.
+19. Configure HTTPS and production environment secrets.
+20. Never claim security compliance without testing and review.
+
+---
+
+# 15. TESTING AND ACCEPTANCE CRITERIA
+
+Create automated tests using a suitable combination of Vitest, React Testing Library, API/database integration tests, and Playwright.
+
+Test at least:
+
+### Authentication
+- Customer registration and login.
+- Password recovery.
+- Employee access restrictions.
+- Superadmin access restrictions.
+- Unauthorized direct API requests.
+- Role escalation attempts.
+
+### Shopping
+- Product browsing and search.
+- Cart persistence.
+- Price recalculation.
+- Coupon validation.
+- Checkout validation.
+- Order history ownership.
+- Address and delivery slot validation.
+
+### Inventory
+- Stock reservation.
+- Stock release.
+- Concurrent checkout attempts.
+- Duplicate inventory adjustment requests.
+- Expiry tracking.
+- Supplier receiving.
+- Negative inventory prevention.
+
+### Payments
+- Successful payment.
+- Failed payment.
+- Invalid webhook signature.
+- Duplicate webhook delivery.
+- Delayed payment confirmation.
+- Amount mismatch.
+- Duplicate checkout submission.
+- Refund failure and retry.
+- Reconciliation of uncertain transactions.
+
+### Fulfillment
+- Picking and packing.
+- Order cancellation eligibility.
+- Delivery assignment.
+- Valid and invalid order status transitions.
+- Delivery completion.
+- Return and refund workflows.
+
+### Administration
+- Product creation and editing.
+- Permission enforcement.
+- Purchase order management.
+- Reports and exports.
+- Audit log integrity.
+
+## Acceptance criteria
+
+Do not declare the project complete until:
+
+- A customer can register, shop, pay using a configured test provider, and track an order.
+- Employee actions change real database records and follow role restrictions.
+- The superadmin can manage the complete single-store operation.
+- Products, carts, orders, and inventory persist across sessions.
+- Multiple payment providers can be added through separate adapters.
+- Stock reservations are safe under concurrent checkout attempts.
+- Duplicate payment events cannot create duplicate financial effects.
+- Every exposed database table has reviewed access policies.
+- The main workflows have automated test coverage.
+- The application runs using documented setup instructions.
+- All incomplete integrations are explicitly identified.
+
+---
+
+# 16. CLAUDE IMPLEMENTATION PLAN
+
+Follow this exact sequence. Do not attempt to generate the entire application in one enormous response.
+
+## Phase 1 — Planning and project setup
+
+- Inspect the existing repository before changing files.
+- Confirm the installed Node.js and package manager versions.
+- Establish the project structure.
+- Set up React, TypeScript, Tailwind, and the component library.
+- Configure Supabase local development.
+- Write an architecture document.
+- Define the environment variables.
+- Create a project task checklist.
+
+Deliverable: a runnable skeleton application and architecture documentation.
+
+## Phase 2 — Database and authorization
+
+- Create SQL migrations for the schema.
+- Add constraints, indexes, and database functions.
+- Configure Supabase Auth.
+- Implement roles and permissions.
+- Enable RLS and create explicit policies.
+- Create development-only seed data.
+- Test access restrictions with different user roles.
+
+Deliverable: a working database and tested authorization system.
+
+## Phase 3 — Customer storefront
+
+- Build homepage and category browsing.
+- Implement product search and filtering.
+- Create product details.
+- Implement cart and wishlist.
+- Build account pages.
+- Connect all pages to Supabase.
+- Add loading, empty, and error states.
+
+Deliverable: a working customer shopping experience backed by real data.
+
+## Phase 4 — Checkout and payment system
+
+- Implement authoritative pricing and coupon calculations.
+- Build atomic stock reservation.
+- Create checkout and order creation functions.
+- Implement payment provider abstraction.
+- Add Razorpay test mode and mock provider.
+- Build verified webhook processing.
+- Implement order confirmation and reconciliation.
+
+Deliverable: an end-to-end test purchase with correct payment and inventory records.
+
+## Phase 5 — Employee portal
+
+- Build employee authentication and dashboards.
+- Add role-aware navigation.
+- Implement picking and packing.
+- Implement inventory adjustments and receiving.
+- Add expiry and batch tracking.
+- Implement delivery updates and support workflows.
+
+Deliverable: employees can fulfill actual orders using authorized operations.
+
+## Phase 6 — Superadmin portal
+
+- Build management dashboards.
+- Implement product and category administration.
+- Add inventory, supplier, and purchase-order management.
+- Add employee and permission administration.
+- Add order, payment, and refund management.
+- Implement reports and audit logs.
+- Configure store settings.
+
+Deliverable: full management capability for one supermarket.
+
+## Phase 7 — Advanced capabilities
+
+- Add loyalty and referral systems.
+- Add multilingual interfaces.
+- Add notifications.
+- Add the AI shopping assistant.
+- Add demand forecasting and expiry analytics.
+- Add optional PWA functionality.
+
+Deliverable: advanced features that build on the stable core platform.
+
+## Phase 8 — QA and deployment
+
+- Run type checking, linting, and builds.
+- Execute automated tests.
+- Test all three portals with separate accounts.
+- Review RLS policies and privileged functions.
+- Test payment webhooks and failure scenarios.
+- Optimize loading and database queries.
+- Prepare deployment instructions and environment configuration.
+- Document backup and recovery.
+- Produce a final implementation status report.
+
+Deliverable: a deployable application with tested workflows, documentation, and a list of remaining limitations.
+
+---
+
+# 17. HOW YOU MUST WORK AS CLAUDE
+
+For every implementation phase:
+
+1. Explain briefly what will be built.
+2. Inspect the existing code before editing it.
+3. Implement the actual files and functions.
+4. Apply database migrations and configure the required environment.
+5. Run the relevant tests and build checks.
+6. Fix errors before moving forward.
+7. Update the project checklist.
+8. Explain how to run and verify the feature.
+9. Identify any external setup that still requires my action.
+
+Use maintainable code, explicit TypeScript types, modular components, reusable hooks, and clear database naming.
+
+Do not silently replace real backend operations with local arrays or hardcoded responses.
+
+Do not claim that payment integration, email delivery, authentication, or deployment works until the relevant workflow has been tested.
+
+If you cannot execute a command or access a required service, explain the limitation and provide the exact next step.
+
+Maintain a `PROJECT_STATUS.md` file containing:
+- Completed features.
+- In-progress features.
+- Pending features.
+- Known issues.
+- Tests executed and their outcomes.
+- Required environment variables.
+- External integrations awaiting configuration.
+
+# FINAL INSTRUCTION
+
+Begin with Phase 1. Inspect the repository, establish the architecture, and create the initial project files.
+
+Then continue through the phases in order, preserving working functionality at every stage.
+
+The objective is to deliver **a real, secure, maintainable supermarket e-commerce and operations platform**, not merely a visually impressive prototype.

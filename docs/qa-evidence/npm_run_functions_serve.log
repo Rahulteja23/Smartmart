@@ -1,0 +1,5 @@
+
+> smartmart@0.8.0 functions:serve
+> supabase functions serve --env-file supabase/functions/.env
+
+sh: 1: supabase: not found

@@ -1,0 +1,2 @@
+import {admin,customer,json,rpc,serve,uuid,HttpError} from '../_shared/http.ts';
+serve(async req=>{const actor=await customer(req);const b=await json(req);if(!Number.isInteger(b.rating)||b.rating<1||b.rating>5||typeof b.body!=='string'||b.body.length>3000)throw new HttpError(400,'Invalid review');return {id:await rpc(admin(),'customer_submit_review',{p_actor:actor.id,p_item:uuid(b.itemId),p_rating:b.rating,p_body:b.body})};});

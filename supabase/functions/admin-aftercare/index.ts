@@ -1,0 +1,2 @@
+import {admin,customer,json,rpc,serve,uuid,HttpError} from '../_shared/http.ts';
+serve(async req=>{const actor=await customer(req);const b=await json(req);if(!((b.kind==='review'&&['publish','hide'].includes(b.action))||(b.kind==='return'&&['approved','rejected'].includes(b.action))))throw new HttpError(400,'Invalid action');return {status:await rpc(admin(),'admin_aftercare',{p_actor:actor.id,p_kind:b.kind,p_id:uuid(b.id),p_action:b.action,p_version:typeof b.version==='string'&&Number.isFinite(Date.parse(b.version))?b.version:null})};});

@@ -1,0 +1,2 @@
+import {admin,customer,json,rpc,serve,uuid,HttpError} from '../_shared/http.ts';
+serve(async req=>{const actor=await customer(req);const b=await json(req);if(!Number.isInteger(b.quantity)||b.quantity<1||b.quantity>99||typeof b.reason!=='string'||!b.reason.trim()||b.reason.length>1000)throw new HttpError(400,'Invalid return request');return {id:await rpc(admin(),'customer_request_return',{p_actor:actor.id,p_item:uuid(b.itemId),p_quantity:b.quantity,p_reason:b.reason})};});

@@ -1,0 +1,28 @@
+import { useState, useRef, type ReactNode, type FormEvent } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useAuth } from '@/features/auth-context';
+import { employeeNav, permitted } from '@/features/employee/navigation';
+import { fingerprint, loadAttempt, saveAttempt, type PendingAttempt } from '@/features/employee/retry';
+import { Button } from '@/components/ui/button';
+import { Feedback } from '@/components/products/catalog-ui';
+import { money, humanStatus } from '@/lib/storefront-utils';
+import * as api from '@/services/employee';
+import { field, panel, usePermissions, useStaffQuery, useAction, Header, Gate, Data, Form, Field, str } from './shared';
+export function EmployeeDashboard({ tasks = false }: {
+    tasks?: boolean;
+}) { const p = usePermissions(); const auth = useAuth(); const canOrders = permitted(p, ['orders.read', 'orders.read_all', 'delivery.assigned']); const canStock = p.includes('inventory.read'); const canSupport = permitted(p, ['support.read_all', 'support.assigned']); const oq = useStaffQuery(['dashboard-orders'], () => api.orders(0, ['confirmed', 'picking', 'packed', 'dispatched']), canOrders); const iq = useStaffQuery(['dashboard-stock'], () => api.stock(), canStock); const sq = useStaffQuery(['dashboard-support'], api.tickets, canSupport); return <><Header title={tasks ? 'Work queue' : 'Employee overview'} description={`Signed in as ${auth.access?.role.replaceAll('_', ' ')}. Only authorized database records are shown.`}/><div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">{canOrders && <section className={panel}><h2 className="font-semibold">Active orders</h2><Data query={oq}>{rows => <p className="text-3xl font-bold">{rows.length}{rows.length === 30 ? '+' : ''}</p>}</Data><Link to="/employee/orders" className="underline">Open queue</Link></section>}{canStock && <section className={panel}><h2 className="font-semibold">Low / unreconciled stock (first 200)</h2><Data query={iq}>{rows => <p className="text-3xl font-bold">{rows.filter(x => x.sellable - x.reserved <= x.reorder_level || x.tracked !== x.on_hand).length}</p>}</Data><Link to="/employee/inventory" className="underline">Check stock</Link></section>}{canSupport && <section className={panel}><h2 className="font-semibold">Open support (first 100)</h2><Data query={sq}>{rows => <p className="text-3xl font-bold">{rows.filter(x => ['open', 'in_progress'].includes(x.status)).length}</p>}</Data><Link to="/employee/support" className="underline">Open tickets</Link></section>}</div><h2 className="mt-7 font-bold text-lg">Available workspaces</h2><div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3 mt-3">{employeeNav.filter(n => !['dashboard', 'tasks'].includes(n.path) && permitted(p, n.permissions)).map(n => <Link className="bg-white border rounded-xl p-4 font-semibold hover:bg-muted" key={n.path} to={`/employee/${n.path}`}>{n.label} →</Link>)}</div></>; }
+export function EmployeeShifts() { const id = useAuth().access!.userId; const q = useStaffQuery(['shifts'], () => api.shifts(id)); const a = useAction(); return <><Header title="My shifts" description="Start or end your shift and record handover notes. This is not payroll or attendance verification."/><Data query={q}>{rows => <><section className={panel}>{rows.find(s => !s.ended_at) ? <Form busy={a.busy} label="End shift" onSubmit={f => void a.run('shift_end', { id: rows.find(s => !s.ended_at)!.id, note: str(f, 'note') })}><Field name="note" label="Handover note"/></Form> : <Button disabled={a.busy} onClick={() => void a.run('shift_start', {})}>Start shift</Button>}</section><div className="grid gap-2 mt-4">{rows.map(s => <article className={panel} key={s.id}>{new Date(s.started_at).toLocaleString('en-IN')} → {s.ended_at ? new Date(s.ended_at).toLocaleString('en-IN') : 'Open'}<p>{s.handover_note}</p><ShiftSummary shiftId={s.id}/></article>)}</div></>}</Data>{a.feedback}</>; }
+function ShiftSummary({ shiftId }: {
+    shiftId: string;
+}) { const q = useStaffQuery(['shift-summary', shiftId], async () => { const { data, error } = await api.staffClient().rpc('employee_shift_summary', { p_shift: shiftId }); return api.checked<Record<string, number>>(data ?? {}, error); }); return <div className="text-sm"><Data query={q}>{rows => <p>{Object.entries(rows).map(([action, n]) => `${humanStatus(action.replace('employee.', ''))}: ${n}`).join(' · ') || 'No recorded operations during this shift.'}</p>}</Data></div>; }
+export function EmployeePeople({ profile = false }: {
+    profile?: boolean;
+}) { const auth = useAuth(); const q = useStaffQuery(['people', profile], async () => { let req = api.staffClient().from('profiles').select('id,full_name,phone'); if (profile)
+    req = req.eq('id', auth.access!.userId);
+else
+    req = req.neq('id', auth.access!.userId); const { data, error } = await req.order('full_name').limit(200); return api.checked<{
+    id: string;
+    full_name: string;
+    phone: string | null;
+}[]>(data ?? [], error); }); return <><Header title={profile ? 'My employee profile' : 'Authorized contact directory'} description={profile ? 'Your current verified identity.' : 'Read-only contacts permitted by database policies (up to 200). May include staff for managers.'}/><Data query={q} empty={!q.data?.length}>{rows => <div className="grid gap-3">{rows.map(x => <article key={x.id} className={panel}><strong>{x.full_name || 'Name not set'}</strong><p>{x.phone ?? 'No phone'}</p></article>)}</div>}</Data>{profile && <p className="mt-4">Role: {auth.access?.role} · {auth.session?.user.email}</p>}</>; }

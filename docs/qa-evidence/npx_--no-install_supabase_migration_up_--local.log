@@ -1,0 +1,2 @@
+Command: timeout 6s npx --no-install supabase migration up --local
+Exit: 124 (timeout); no output before termination. No SQL executed.

@@ -1,0 +1,59 @@
+name: SmartMart release gates
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Install dependencies (commit reviewed lockfile before release)
+        run: |
+          if test -f package-lock.json; then npm ci; else npm install; fi
+      - run: npm run test:isolated
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Dependency audit
+        run: npm audit --audit-level=high
+      - name: Check Edge Functions
+        run: deno check supabase/functions/*/index.ts
+      - name: Start fresh local Supabase and run database tests
+        run: |
+          npx supabase start
+          npx supabase db reset --local
+          npm run test:db
+          npx supabase db lint --local --level error --fail-on error
+      - name: Local HTTP and browser tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -a
+          source <(npx supabase status -o env)
+          export SMARTMART_TEST_URL="$API_URL" SMARTMART_TEST_ANON_KEY="$ANON_KEY" SMARTMART_TEST_SERVICE_ROLE_KEY="$SERVICE_ROLE_KEY"
+          export SMARTMART_DISPOSABLE_TEST_DB=yes VITE_SUPABASE_URL="$API_URL" VITE_SUPABASE_ANON_KEY="$ANON_KEY"
+          set +a
+          printf '%s\n' SMARTMART_ENV=development ENABLE_MOCK_PAYMENTS=true ENABLE_COD=true ENABLE_RAZORPAY_TEST=false APP_ORIGINS=http://127.0.0.1:5173,http://localhost:5173 > supabase/functions/.env
+          npm run functions:serve > /tmp/smartmart-functions.log 2>&1 &
+          functions_pid=$!
+          trap 'kill "$functions_pid" 2>/dev/null || true; rm -f .env.qa supabase/functions/.env' EXIT
+          for i in {1..60}; do
+            if curl --silent --fail -X OPTIONS -H "apikey: $ANON_KEY" -H "Authorization: Bearer $ANON_KEY" "$API_URL/functions/v1/checkout" >/dev/null; then break; fi
+            sleep 2
+          done
+          npm run test:auth-api
+          npm run test:checkout-api
+          node scripts/qa-fixtures.mjs
+          set -a; source .env.qa; set +a
+          npx playwright install --with-deps chromium
+          npm run test:e2e
+      - name: Stop local services
+        if: always()
+        run: npx supabase stop --no-backup || true

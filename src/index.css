@@ -1,0 +1,15 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+@layer base {
+  :root { --background: 45 33% 97%; --foreground: 156 32% 14%; --primary: 153 51% 23%; --primary-foreground: 0 0% 100%; --muted: 45 24% 92%; --border: 144 15% 85%; --accent: 42 95% 67%; --radius: .75rem; }
+  body { @apply bg-background text-foreground antialiased; font-family: Inter, ui-sans-serif, system-ui, sans-serif; margin: 0; }
+  * { @apply border-border; }
+  :focus-visible { outline: 3px solid #bc8015; outline-offset: 3px; }
+}
+@layer base {
+  a,button,input,select { -webkit-tap-highlight-color: transparent; }
+  nav a[aria-current='page'] { color: #164c35; font-weight: 700; }
+  input,select { min-width: 0; }
+  #delivery { scroll-margin-top: 1rem; }
+}

@@ -1,0 +1,614 @@
+
+> smartmart@0.8.0 test:isolated
+> npm run test:static && npm run test:payments && npm run test:employee && npm run test:admin && npm run test:advanced && npm run test:release
+
+
+> smartmart@0.8.0 test:static
+> node --test tests/foundation.test.mjs tests/schema.test.mjs tests/storefront-static.test.mjs tests/checkout-static.test.mjs tests/employee-static.test.mjs tests/admin-static.test.mjs tests/advanced-static.test.mjs tests/release-static.test.mjs
+
+TAP version 13
+# Subtest: admin RPCs service only, explicit admin identity
+ok 1 - admin RPCs service only, explicit admin identity
+  ---
+  duration_ms: 1.208124
+  type: 'test'
+  ...
+# Subtest: idempotency and audit in single transaction
+ok 2 - idempotency and audit in single transaction
+  ---
+  duration_ms: 0.315049
+  type: 'test'
+  ...
+# Subtest: refund amount and stock invariant
+ok 3 - refund amount and stock invariant
+  ---
+  duration_ms: 0.29416
+  type: 'test'
+  ...
+# Subtest: no arbitrary role editing, delivery slot capacity respected
+ok 4 - no arbitrary role editing, delivery slot capacity respected
+  ---
+  duration_ms: 0.176819
+  type: 'test'
+  ...
+# Subtest: admin pages use protected routes
+ok 5 - admin pages use protected routes
+  ---
+  duration_ms: 0.434629
+  type: 'test'
+  ...
+# Subtest: database test plan matches assertions
+ok 6 - database test plan matches assertions
+  ---
+  duration_ms: 0.445112
+  type: 'test'
+  ...
+# Subtest: saved lists have ownership RLS and no client insert
+ok 7 - saved lists have ownership RLS and no client insert
+  ---
+  duration_ms: 1.659793
+  type: 'test'
+  ...
+# Subtest: cart additions reuse existing validation and atomic retry ledger
+ok 8 - cart additions reuse existing validation and atomic retry ledger
+  ---
+  duration_ms: 0.304296
+  type: 'test'
+  ...
+# Subtest: financial and stock writes are not introduced by loyalty or forecast
+ok 9 - financial and stock writes are not introduced by loyalty or forecast
+  ---
+  duration_ms: 0.444776
+  type: 'test'
+  ...
+# Subtest: AI only extracts terms and catalog provides candidates
+ok 10 - AI only extracts terms and catalog provides candidates
+  ---
+  duration_ms: 0.329792
+  type: 'test'
+  ...
+# Subtest: staff job is secret-protected and deduplicated
+ok 11 - staff job is secret-protected and deduplicated
+  ---
+  duration_ms: 0.371283
+  type: 'test'
+  ...
+# Subtest: forecast uses completed COD history and suppresses insufficient estimates
+ok 12 - forecast uses completed COD history and suppresses insufficient estimates
+  ---
+  duration_ms: 0.302471
+  type: 'test'
+  ...
+# Subtest: PWA does not cache private records
+ok 13 - PWA does not cache private records
+  ---
+  duration_ms: 0.594049
+  type: 'test'
+  ...
+# Subtest: database test plan matches assertions
+ok 14 - database test plan matches assertions
+  ---
+  duration_ms: 0.447592
+  type: 'test'
+  ...
+# Subtest: checkout shares cart lock and reserves under stock/slot locks
+ok 15 - checkout shares cart lock and reserves under stock/slot locks
+  ---
+  duration_ms: 1.168075
+  type: 'test'
+  ...
+# Subtest: server owns amounts, snapshots, and idempotent order creation
+ok 16 - server owns amounts, snapshots, and idempotent order creation
+  ---
+  duration_ms: 2.317231
+  type: 'test'
+  ...
+# Subtest: payment mutation RPCs are service-only and no timeout release for linked Razorpay orders
+ok 17 - payment mutation RPCs are service-only and no timeout release for linked Razorpay orders
+  ---
+  duration_ms: 0.70941
+  type: 'test'
+  ...
+# Subtest: raw HMAC checked before parsing webhook and browser callback only reconciles
+ok 18 - raw HMAC checked before parsing webhook and browser callback only reconciles
+  ---
+  duration_ms: 0.904558
+  type: 'test'
+  ...
+# Subtest: pgTAP plan matches authored assertions
+ok 19 - pgTAP plan matches authored assertions
+  ---
+  duration_ms: 0.603364
+  type: 'test'
+  ...
+# Subtest: staff mutations service-only; authenticated actor independently retrieved
+ok 20 - staff mutations service-only; authenticated actor independently retrieved
+  ---
+  duration_ms: 2.955115
+  type: 'test'
+  ...
+# Subtest: atomic pack locks order and inventory and consumes held reservation once
+ok 21 - atomic pack locks order and inventory and consumes held reservation once
+  ---
+  duration_ms: 0.55295
+  type: 'test'
+  ...
+# Subtest: FEFO excludes expired and adjustment preserves reserved stock
+ok 22 - FEFO excludes expired and adjustment preserves reserved stock
+  ---
+  duration_ms: 0.304472
+  type: 'test'
+  ...
+# Subtest: COD is separate and assigned delivery authorization is rechecked
+ok 23 - COD is separate and assigned delivery authorization is rechecked
+  ---
+  duration_ms: 0.348573
+  type: 'test'
+  ...
+# Subtest: receiving and staff retries transactionally protected
+ok 24 - receiving and staff retries transactionally protected
+  ---
+  duration_ms: 0.361447
+  type: 'test'
+  ...
+# Subtest: new public tables have RLS and read-only grants
+ok 25 - new public tables have RLS and read-only grants
+  ---
+  duration_ms: 0.477988
+  type: 'test'
+  ...
+# Subtest: employee routes remain protected and SQL tests match plan
+ok 26 - employee routes remain protected and SQL tests match plan
+  ---
+  duration_ms: 0.677159
+  type: 'test'
+  ...
+# Subtest: required architecture and configuration files exist
+ok 27 - required architecture and configuration files exist
+  ---
+  duration_ms: 1.884982
+  type: 'test'
+  ...
+# Subtest: specified core dependencies declared
+ok 28 - specified core dependencies declared
+  ---
+  duration_ms: 0.626341
+  type: 'test'
+  ...
+# Subtest: browser environment example contains public fields only
+ok 29 - browser environment example contains public fields only
+  ---
+  duration_ms: 2.947457
+  type: 'test'
+  ...
+# Subtest: staff routes require authorization and retain operational placeholders
+ok 30 - staff routes require authorization and retain operational placeholders
+  ---
+  duration_ms: 0.295319
+  type: 'test'
+  ...
+# Subtest: cancellation only permits unstarted payment and held reservations
+ok 31 - cancellation only permits unstarted payment and held reservations
+  ---
+  duration_ms: 0.939446
+  type: 'test'
+  ...
+# Subtest: return and review endpoints derive actor from auth and never write payments
+ok 32 - return and review endpoints derive actor from auth and never write payments
+  ---
+  duration_ms: 0.503946
+  type: 'test'
+  ...
+# Subtest: release mutation RPCs denied to browser roles
+ok 33 - release mutation RPCs denied to browser roles
+  ---
+  duration_ms: 0.469147
+  type: 'test'
+  ...
+# Subtest: stream limits protect ordinary requests and raw webhook body
+ok 34 - stream limits protect ordinary requests and raw webhook body
+  ---
+  duration_ms: 0.329743
+  type: 'test'
+  ...
+# Subtest: release pgTAP plan matches assertions
+ok 35 - release pgTAP plan matches assertions
+  ---
+  duration_ms: 0.574997
+  type: 'test'
+  ...
+# Subtest: 43 declared tables are explicitly in RLS/revoke migration scope
+ok 36 - 43 declared tables are explicitly in RLS/revoke migration scope
+  ---
+  duration_ms: 1.977927
+  type: 'test'
+  ...
+# Subtest: eight roles and protected customer signup
+ok 37 - eight roles and protected customer signup
+  ---
+  duration_ms: 0.249463
+  type: 'test'
+  ...
+# Subtest: security definer functions have empty search paths
+ok 38 - security definer functions have empty search paths
+  ---
+  duration_ms: 0.190635
+  type: 'test'
+  ...
+# Subtest: no browser write grants for protected operational tables
+ok 39 - no browser write grants for protected operational tables
+  ---
+  duration_ms: 1.480978
+  type: 'test'
+  ...
+# Subtest: private storage buckets and no client upload policy
+ok 40 - private storage buckets and no client upload policy
+  ---
+  duration_ms: 0.275023
+  type: 'test'
+  ...
+# Subtest: pgTAP plan matches authored assertions
+ok 41 - pgTAP plan matches authored assertions
+  ---
+  duration_ms: 0.461547
+  type: 'test'
+  ...
+# Subtest: storefront routes and protected account routes wired
+ok 42 - storefront routes and protected account routes wired
+  ---
+  duration_ms: 1.410318
+  type: 'test'
+  ...
+# Subtest: catalog projection exposes no cost or internal inventory records
+ok 43 - catalog projection exposes no cost or internal inventory records
+  ---
+  duration_ms: 0.638915
+  type: 'test'
+  ...
+# Subtest: cart uses server identity, checks stock and removes direct browser writes
+ok 44 - cart uses server identity, checks stock and removes direct browser writes
+  ---
+  duration_ms: 1.387584
+  type: 'test'
+  ...
+# Subtest: storefront loads actual database data and private images
+ok 45 - storefront loads actual database data and private images
+  ---
+  duration_ms: 0.463865
+  type: 'test'
+  ...
+# Subtest: all new pgTAP assertions accounted for
+ok 46 - all new pgTAP assertions accounted for
+  ---
+  duration_ms: 0.816438
+  type: 'test'
+  ...
+1..46
+# tests 46
+# suites 0
+# pass 46
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 247.512001
+
+> smartmart@0.8.0 test:payments
+> node --experimental-strip-types --test tests/payment-provider.test.mjs
+
+TAP version 13
+# (node:8027) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: HMAC verifies original bytes only
+ok 1 - HMAC verifies original bytes only
+  ---
+  duration_ms: 10.138118
+  type: 'test'
+  ...
+# Subtest: captured evidence requires exact references and currency
+ok 2 - captured evidence requires exact references and currency
+  ---
+  duration_ms: 0.626765
+  type: 'test'
+  ...
+# Subtest: authorized and failed events are not captures
+ok 3 - authorized and failed events are not captures
+  ---
+  duration_ms: 0.26606
+  type: 'test'
+  ...
+# Subtest: amount validation rejects unsafe and fractional values
+ok 4 - amount validation rejects unsafe and fractional values
+  ---
+  duration_ms: 0.245277
+  type: 'test'
+  ...
+# Subtest: mock provider has deterministic references, clearly isolated
+ok 5 - mock provider has deterministic references, clearly isolated
+  ---
+  duration_ms: 1.019925
+  type: 'test'
+  ...
+# Subtest: Razorpay rejects live and missing test keys
+ok 6 - Razorpay rejects live and missing test keys
+  ---
+  duration_ms: 0.173756
+  type: 'test'
+  ...
+# Subtest: Razorpay order creation uses authoritative amount and receipt
+ok 7 - Razorpay order creation uses authoritative amount and receipt
+  ---
+  duration_ms: 23.092334
+  type: 'test'
+  ...
+# Subtest: malformed gateway create result and timeout reject
+ok 8 - malformed gateway create result and timeout reject
+  ---
+  duration_ms: 0.837272
+  type: 'test'
+  ...
+# Subtest: reconciliation reads capture from server and refuses mismatches
+ok 9 - reconciliation reads capture from server and refuses mismatches
+  ---
+  duration_ms: 2.262397
+  type: 'test'
+  ...
+# Subtest: signed webhook evidence is cross-checked using test API credentials
+ok 10 - signed webhook evidence is cross-checked using test API credentials
+  ---
+  duration_ms: 1.816621
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 184.840578
+
+> smartmart@0.8.0 test:employee
+> node --experimental-strip-types --test tests/employee-input.test.mjs
+
+TAP version 13
+# (node:8056) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: only fixed commands, no role/payment injection
+ok 1 - only fixed commands, no role/payment injection
+  ---
+  duration_ms: 1.060491
+  type: 'test'
+  ...
+# Subtest: picking rejects non-integer and invalid item
+ok 2 - picking rejects non-integer and invalid item
+  ---
+  duration_ms: 0.238411
+  type: 'test'
+  ...
+# Subtest: packing requires explicit confirmed FEFO allocation
+ok 3 - packing requires explicit confirmed FEFO allocation
+  ---
+  duration_ms: 0.199316
+  type: 'test'
+  ...
+# Subtest: stock validation requires signed integer and reason, batch for decreases
+ok 4 - stock validation requires signed integer and reason, batch for decreases
+  ---
+  duration_ms: 0.232265
+  type: 'test'
+  ...
+# Subtest: opening stock needs verified purchase date and valid expiry format
+ok 5 - opening stock needs verified purchase date and valid expiry format
+  ---
+  duration_ms: 0.737747
+  type: 'test'
+  ...
+# Subtest: COD amount is integer paise, no negative/fractional values
+ok 6 - COD amount is integer paise, no negative/fractional values
+  ---
+  duration_ms: 0.203735
+  type: 'test'
+  ...
+# Subtest: support and shifts require notes and fixed state names
+ok 7 - support and shifts require notes and fixed state names
+  ---
+  duration_ms: 0.22808
+  type: 'test'
+  ...
+# Subtest: role-aware navigation hides unrelated employee functions
+ok 8 - role-aware navigation hides unrelated employee functions
+  ---
+  duration_ms: 0.348298
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 136.080992
+
+> smartmart@0.8.0 test:admin
+> node --experimental-strip-types --test tests/admin-unit.test.mjs
+
+TAP version 13
+# (node:8085) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: CSV escapes quotes and protects formulas
+ok 1 - CSV escapes quotes and protects formulas
+  ---
+  duration_ms: 1.647872
+  type: 'test'
+  ...
+# Subtest: refund evidence rejects mismatched amount, payment, currency, receipt and ID
+ok 2 - refund evidence rejects mismatched amount, payment, currency, receipt and ID
+  ---
+  duration_ms: 0.490381
+  type: 'test'
+  ...
+# Subtest: refund status maps only known gateway states
+ok 3 - refund status maps only known gateway states
+  ---
+  duration_ms: 0.224825
+  type: 'test'
+  ...
+# Subtest: Razorpay rejects live keys
+ok 4 - Razorpay rejects live keys
+  ---
+  duration_ms: 0.609911
+  type: 'test'
+  ...
+# Subtest: refund creation uses deterministic key then independently fetches
+ok 5 - refund creation uses deterministic key then independently fetches
+  ---
+  duration_ms: 26.272824
+  type: 'test'
+  ...
+# Subtest: known gateway refund never POSTs again
+ok 6 - known gateway refund never POSTs again
+  ---
+  duration_ms: 0.557905
+  type: 'test'
+  ...
+# Subtest: network failure does not report success
+ok 7 - network failure does not report success
+  ---
+  duration_ms: 0.821207
+  type: 'test'
+  ...
+# Subtest: mock refunds require mock provider and explicit development enabling
+ok 8 - mock refunds require mock provider and explicit development enabling
+  ---
+  duration_ms: 0.237362
+  type: 'test'
+  ...
+# Subtest: admin command inputs reject arbitrary fields and privileged role commands
+ok 9 - admin command inputs reject arbitrary fields and privileged role commands
+  ---
+  duration_ms: 1.750301
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 205.786642
+
+> smartmart@0.8.0 test:advanced
+> node --experimental-strip-types --test tests/advanced-unit.test.mjs
+
+TAP version 13
+# (node:8114) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: catalog mode parses package counts and preserves weights
+ok 1 - catalog mode parses package counts and preserves weights
+  ---
+  duration_ms: 1.830707
+  type: 'test'
+  ...
+# Subtest: invalid or excessive quantities rejected
+ok 2 - invalid or excessive quantities rejected
+  ---
+  duration_ms: 0.283717
+  type: 'test'
+  ...
+# Subtest: cheapest available catalog candidate within budget
+ok 3 - cheapest available catalog candidate within budget
+  ---
+  duration_ms: 0.328248
+  type: 'test'
+  ...
+# Subtest: no product invented on empty matches or insufficient budget
+ok 4 - no product invented on empty matches or insufficient budget
+  ---
+  duration_ms: 0.162001
+  type: 'test'
+  ...
+# Subtest: repeat variant cannot overcommit stock or budget
+ok 5 - repeat variant cannot overcommit stock or budget
+  ---
+  duration_ms: 0.124599
+  type: 'test'
+  ...
+# Subtest: invalid money and stock data excluded
+ok 6 - invalid money and stock data excluded
+  ---
+  duration_ms: 0.127192
+  type: 'test'
+  ...
+# Subtest: AI provider extracts only validated query and quantity
+ok 7 - AI provider extracts only validated query and quantity
+  ---
+  duration_ms: 21.711615
+  type: 'test'
+  ...
+# Subtest: AI failure or refusal not reported as successful result
+ok 8 - AI failure or refusal not reported as successful result
+  ---
+  duration_ms: 1.043332
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 150.352586
+
+> smartmart@0.8.0 test:release
+> node --experimental-strip-types --test tests/release-unit.test.mjs
+
+TAP version 13
+# (node:8143) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: preserves original bytes for HMAC
+ok 1 - preserves original bytes for HMAC
+  ---
+  duration_ms: 25.926227
+  type: 'test'
+  ...
+# Subtest: rejects byte length, including multi-byte text
+ok 2 - rejects byte length, including multi-byte text
+  ---
+  duration_ms: 1.010793
+  type: 'test'
+  ...
+# Subtest: rejects oversized chunked stream
+ok 3 - rejects oversized chunked stream
+  ---
+  duration_ms: 1.07636
+  type: 'test'
+  ...
+# Subtest: accepts exact boundary and empty requests
+ok 4 - accepts exact boundary and empty requests
+  ---
+  duration_ms: 0.829043
+  type: 'test'
+  ...
+# Subtest: rejects declared oversized content before reading
+ok 5 - rejects declared oversized content before reading
+  ---
+  duration_ms: 0.653007
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 162.113084

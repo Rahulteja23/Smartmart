@@ -1,0 +1,2 @@
+import {admin,customer,json,rpc,serve,uuid,HttpError} from '../_shared/http.ts';
+serve(async req=>{const actor=await customer(req);const b=await json(req);if(typeof b.subject!=='string'||typeof b.description!=='string'||b.subject.length>200||b.description.length>5000)throw new HttpError(400,'Invalid support request');return {id:await rpc(admin(),'employee_create_support',{p_actor:actor.id,p_key:uuid(b.key),p_subject:b.subject,p_description:b.description,p_order:b.order_id?uuid(b.order_id):null})};});

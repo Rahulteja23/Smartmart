@@ -1,0 +1,33 @@
+
+> smartmart@0.8.0 test:auth-api
+> node --test tests/auth-api.test.mjs
+
+TAP version 13
+# Subtest: live Supabase login, customer default role, REST RLS, and logout
+not ok 1 - live Supabase login, customer default role, REST RLS, and logout
+  ---
+  duration_ms: 1.360867
+  type: 'test'
+  location: '/mnt/data/phase8_work/smartmart/tests/auth-api.test.mjs:8:1'
+  failureType: 'testCodeFailure'
+  error: 'Set SMARTMART_TEST_ANON_KEY and SMARTMART_TEST_SERVICE_ROLE_KEY in the terminal'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///mnt/data/phase8_work/smartmart/tests/auth-api.test.mjs:10:9)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 67.446566

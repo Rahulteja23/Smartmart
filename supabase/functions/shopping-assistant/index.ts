@@ -1,0 +1,6 @@
+import {customer,json,rpc,serve,HttpError} from '../_shared/http.ts';
+import {aiNeeds,parseNeeds,recommend,type Candidate} from '../_shared/advanced-model.ts';
+serve(async req=>{const {client}=await customer(req);const body=await json(req);if(typeof body.text!=='string'||body.text.length>600||!body.text.trim()||typeof body.use_ai!=='boolean'||(body.budget_minor!==null&&(!Number.isSafeInteger(body.budget_minor)||body.budget_minor<0||body.budget_minor>100000000)))throw new HttpError(400,'Invalid grocery request or budget');await rpc(client,'advanced_assistant_quota');
+ let needs;let mode='catalog';if(body.use_ai){if(Deno.env.get('ENABLE_AI_ASSISTANT')!=='true')throw new HttpError(409,'External AI is disabled. Use catalog mode.');try{needs=await aiNeeds(body.text,Deno.env.get('AI_PROVIDER_API_KEY')??'',Deno.env.get('AI_MODEL')??'');mode='ai';}catch{throw new HttpError(503,'AI extraction unavailable. Use catalog mode or retry.');}}else{try{needs=parseNeeds(body.text);}catch{throw new HttpError(400,'Enter 1 to 12 grocery items, separated by commas.');}}
+ const matches=await Promise.all(needs.map(n=>rpc<Candidate[]>(client,'storefront_catalog',{p_query:n.query,p_in_stock:true,p_sort:'price_asc',p_limit:20})));return {mode,...recommend(needs,matches,body.budget_minor)};
+});
