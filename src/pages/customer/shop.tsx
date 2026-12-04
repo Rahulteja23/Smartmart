@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link,useParams,useSearchParams } from 'react-router-dom';
-import { SlidersHorizontal, Search, MapPin } from 'lucide-react';
+import { SlidersHorizontal, MapPin } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Feedback,ProductGrid } from '@/components/products/catalog-ui';

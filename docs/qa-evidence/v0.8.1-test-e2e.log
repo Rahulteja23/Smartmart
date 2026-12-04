@@ -1,0 +1,11 @@
+
+> smartmart@0.8.0 test:e2e
+> playwright test
+
+
+Running 2 tests using 1 worker
+
+  ok 1 [desktop] › e2e\public.spec.ts:4:1 › public storefront and protected routes fail closed (8.6s)
+  ok 2 [mobile] › e2e\public.spec.ts:4:1 › public storefront and protected routes fail closed (5.9s)
+
+  2 passed (20.5s)

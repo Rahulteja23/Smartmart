@@ -18,13 +18,14 @@ jobs:
         run: |
           if test -f package-lock.json; then npm ci; else npm install; fi
       - run: npm run test:isolated
+      - run: npm run lint
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
       - name: Dependency audit
         run: npm audit --audit-level=high
       - name: Check Edge Functions
-        run: deno check supabase/functions/*/index.ts
+        run: deno check --config supabase/functions/deno.json supabase/functions/*/index.ts
       - name: Start fresh local Supabase and run database tests
         run: |
           npx supabase start

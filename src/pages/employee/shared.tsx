@@ -1,12 +1,10 @@
 import { useState, useRef, type ReactNode, type FormEvent } from 'react';
-import { Link, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/features/auth-context';
-import { employeeNav, permitted } from '@/features/employee/navigation';
+import { permitted } from '@/features/employee/navigation';
 import { fingerprint, loadAttempt, saveAttempt, type PendingAttempt } from '@/features/employee/retry';
 import { Button } from '@/components/ui/button';
 import { Feedback } from '@/components/products/catalog-ui';
-import { money, humanStatus } from '@/lib/storefront-utils';
 import * as api from '@/services/employee';
 export const field = 'border rounded-lg p-2 bg-white min-w-0 w-full';
 export const panel = 'bg-white border rounded-xl p-4 space-y-3';

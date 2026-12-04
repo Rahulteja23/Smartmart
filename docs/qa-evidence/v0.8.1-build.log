@@ -1,0 +1,33 @@
+
+> smartmart@0.8.0 build
+> tsc -b && vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 2155 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                            0.88 kB │ gzip:   0.41 kB
+dist/assets/index-CIvOVlfq.css            18.88 kB │ gzip:   4.69 kB
+dist/assets/retry-C2wl-m24.js              0.58 kB │ gzip:   0.37 kB
+dist/assets/admin-Dpjq3Dxg.js              0.75 kB │ gzip:   0.45 kB
+dist/assets/advanced-CvQwpp4B.js           1.16 kB │ gzip:   0.60 kB
+dist/assets/notifications-hqVexHC-.js      2.05 kB │ gzip:   1.01 kB
+dist/assets/shared-CV9XxZVQ.js             2.36 kB │ gzip:   1.31 kB
+dist/assets/completion-DDKlvdob.js         2.84 kB │ gzip:   1.17 kB
+dist/assets/employee-7F9lbbVX.js           3.41 kB │ gzip:   1.20 kB
+dist/assets/advanced-B-x59bPc.js           4.11 kB │ gzip:   1.71 kB
+dist/assets/cart-BaGQL7Nu.js               5.53 kB │ gzip:   1.94 kB
+dist/assets/portal-B0hKKOZ4.js             5.58 kB │ gzip:   2.25 kB
+dist/assets/vendor-icons-B5-TsjUC.js      10.19 kB │ gzip:   2.66 kB
+dist/assets/advanced-J82vkERB.js          11.19 kB │ gzip:   4.07 kB
+dist/assets/checkout-DkBJEV5j.js          12.74 kB │ gzip:   4.76 kB
+dist/assets/support-CxfbN1zS.js           20.77 kB │ gzip:   6.50 kB
+dist/assets/account-CoBfCJm0.js           28.17 kB │ gzip:   8.08 kB
+dist/assets/vendor-query-MCsuSvVl.js      41.21 kB │ gzip:  12.22 kB
+dist/assets/portal-CA5jbfb8.js            49.87 kB │ gzip:  13.94 kB
+dist/assets/vendor-react-CbJ2Oheg.js     166.90 kB │ gzip:  54.47 kB
+dist/assets/index-Bgs11790.js            179.42 kB │ gzip:  53.60 kB
+dist/assets/vendor-supabase-ptLrTJHV.js  232.04 kB │ gzip:  60.58 kB
+dist/assets/vendor-charts-vdzr6UUW.js    395.83 kB │ gzip: 108.86 kB
+✓ built in 9.26s

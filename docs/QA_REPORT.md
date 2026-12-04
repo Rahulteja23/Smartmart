@@ -39,3 +39,18 @@ See `REQUIREMENTS_TRACEABILITY.md` for detailed gaps. Most critical: install dep
 
 ## Packaging
 Preserved 151 prior paths; 10 modified; 38 new; 189 total; eight previous migrations byte-identical. JSON/TOML/YAML parsed. No installed dependencies or credentials included. ZIP integrity checked after creation.
+
+## v0.8.1-rc Addendum (Post-Phase-8 Execution)
+Executed directly on the Windows workstation after installing npm packages, ESLint stack, Deno `2.9.8`, and Playwright Chromium `159.0.8154.6`, completing Stage 10 features (`202612010010_completion.sql`, 5 Edge Functions, Stage 10 services/UI/routes), and configuring Vite route lazy-loading + vendor `manualChunks`. Decision remains **`NO-GO` for production** due to host blocker `BLK-001` (Docker Desktop absent) and open `npm audit` advisories. See root [TEST_RESULTS.md](../TEST_RESULTS.md) and [FINAL_IMPLEMENTATION_REPORT.md](../FINAL_IMPLEMENTATION_REPORT.md) for verified outputs (`docs/qa-evidence/v0.8.1-*.log` and `*.png`).
+
+| Gate (v0.8.1-rc) | Result |
+|---|---|
+| `npm run lint` | PASS (`0` errors, `12` `react-refresh` warnings) |
+| `npm run typecheck` | PASS (`tsc -b --pretty false` exit `0`) |
+| `npm run test:isolated` | PASS **`92/92`** (`static` 46, `payments` 10, `employee` 8, `admin` 9, `advanced` 8, `release` 5, `completion` 6) |
+| `npm test` (Vitest) | PASS **`22/22`** across 4 files in `15.00s` |
+| `npm run build` | PASS (`2155` modules, `9.26s`, main bundle `179.42 kB`, `0` warnings) |
+| `deno check --config supabase/functions/deno.json` | PASS **`29/29`** Edge Function entrypoints |
+| `npm run test:e2e` (public desktop + mobile) | PASS **`2/2`** (`20.5s`; overflow, EN/HI/TE switch, fail-closed auth routes, screenshots) |
+| `npm audit --audit-level=high` | FAIL (`6` advisories: `2` moderate, `2` high, `2` critical; requires major upgrades) |
+| `db:start` / migrations `0001`–`0010` / `test:db` (**279** pgTAP) / `db lint` / live API & E2E | BLOCKED (`BLK-001`: Docker Desktop not installed on Windows host) |

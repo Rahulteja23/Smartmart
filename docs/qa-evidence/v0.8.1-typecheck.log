@@ -1,0 +1,5 @@
+> smartmart@0.8.0 typecheck
+> tsc -b --pretty false
+
+Command exited with code 0.
+TYPECHECK_EXIT=0

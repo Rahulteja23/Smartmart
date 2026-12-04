@@ -1,0 +1,33 @@
+Command: deno check --config supabase/functions/deno.json <29 index.ts entrypoints>
+Command exited with code 0.
+
+Checking 29 Edge Function entrypoints
+Check supabase/functions/admin-aftercare/index.ts
+Check supabase/functions/admin-completion/index.ts
+Check supabase/functions/admin-image-upload/index.ts
+Check supabase/functions/admin-operation/index.ts
+Check supabase/functions/admin-reconcile/index.ts
+Check supabase/functions/assign-delivery/index.ts
+Check supabase/functions/cancel-order/index.ts
+Check supabase/functions/checkout/index.ts
+Check supabase/functions/create-support-ticket/index.ts
+Check supabase/functions/delivery-update/index.ts
+Check supabase/functions/employee-operation/index.ts
+Check supabase/functions/generate-demand-forecast/index.ts
+Check supabase/functions/generate-invoice/index.ts
+Check supabase/functions/inventory-adjust/index.ts
+Check supabase/functions/inventory-receive/index.ts
+Check supabase/functions/order-pack/index.ts
+Check supabase/functions/order-pick/index.ts
+Check supabase/functions/payment-create/index.ts
+Check supabase/functions/payment-reconcile/index.ts
+Check supabase/functions/payment-status/index.ts
+Check supabase/functions/payment-webhook/index.ts
+Check supabase/functions/process-expiry-alerts/index.ts
+Check supabase/functions/process-refund/index.ts
+Check supabase/functions/redeem-loyalty/index.ts
+Check supabase/functions/request-return/index.ts
+Check supabase/functions/send-order-notification/index.ts
+Check supabase/functions/shopping-assistant/index.ts
+Check supabase/functions/submit-review/index.ts
+Check supabase/functions/validate-coupon/index.ts

@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "lint": "eslint .",
     "preview": "vite preview",
     "typecheck": "tsc -b --pretty false",
     "test": "vitest run",
@@ -28,15 +29,16 @@
     "test:admin": "node --experimental-strip-types --test tests/admin-unit.test.mjs",
     "test:advanced": "node --experimental-strip-types --test tests/advanced-unit.test.mjs",
     "test:release": "node --experimental-strip-types --test tests/release-unit.test.mjs",
-    "test:isolated": "npm run test:static && npm run test:payments && npm run test:employee && npm run test:admin && npm run test:advanced && npm run test:release",
+    "test:completion": "node --experimental-strip-types --test tests/completion.test.mjs",
+    "test:isolated": "npm run test:static && npm run test:payments && npm run test:employee && npm run test:admin && npm run test:advanced && npm run test:release && npm run test:completion",
     "test:e2e": "playwright test",
     "test:e2e:live": "playwright test --project=live"
   },
   "dependencies": {
+    "@hookform/resolvers": "^3.10.0",
     "@radix-ui/react-slot": "^1.1.2",
     "@supabase/supabase-js": "^2.49.1",
     "@tanstack/react-query": "^5.66.9",
-    "@hookform/resolvers": "^3.10.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^0.468.0",
@@ -49,20 +51,25 @@
     "zod": "^3.24.2"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.51.1",
+    "@testing-library/dom": "^10.4.0",
+    "@testing-library/react": "^16.2.0",
     "@types/node": "^22.13.4",
     "@types/react": "^18.3.18",
     "@types/react-dom": "^18.3.5",
     "@vitejs/plugin-react": "^4.3.4",
     "autoprefixer": "^10.4.20",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "jsdom": "^26.0.0",
     "postcss": "^8.5.3",
+    "supabase": "^2.19.7",
     "tailwindcss": "^3.4.17",
     "typescript": "~5.7.3",
+    "typescript-eslint": "^8.74.0",
     "vite": "^6.1.0",
-    "vitest": "^3.0.7",
-    "@testing-library/react": "^16.2.0",
-    "@testing-library/dom": "^10.4.0",
-    "jsdom": "^26.0.0",
-    "supabase": "^2.19.7",
-    "@playwright/test": "^1.51.1"
+    "vitest": "^3.0.7"
   }
 }

@@ -1,14 +1,10 @@
-import { useState, useRef, type ReactNode, type FormEvent } from 'react';
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useAuth } from '@/features/auth-context';
-import { employeeNav, permitted } from '@/features/employee/navigation';
-import { fingerprint, loadAttempt, saveAttempt, type PendingAttempt } from '@/features/employee/retry';
+import { permitted } from '@/features/employee/navigation';
 import { Button } from '@/components/ui/button';
-import { Feedback } from '@/components/products/catalog-ui';
 import { money, humanStatus } from '@/lib/storefront-utils';
 import * as api from '@/services/employee';
-import { field, panel, usePermissions, useStaffQuery, useAction, Header, Gate, Data, Form, Field, str } from './shared';
+import { panel, usePermissions, useStaffQuery, useAction, Header, Data, Form, Field, str } from './shared';
 function fefoPlan(rows: api.Pick[]) { const available = new Map<string, number>(); const allocations: Record<string, number> = {}; const labels: string[] = []; let complete = true; for (const item of rows) {
     let remaining = item.quantity;
     for (const batch of item.batches) {

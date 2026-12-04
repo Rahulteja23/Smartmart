@@ -1,0 +1,683 @@
+=== LINT ===
+
+> smartmart@0.8.0 lint
+> eslint .
+
+
+C:\Users\teja6\Desktop\BTECH\SmartMart_Phase_8_Final\smartmart\src\features\advanced\language.tsx
+  105:14  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+C:\Users\teja6\Desktop\BTECH\SmartMart_Phase_8_Final\smartmart\src\features\auth-context.tsx
+  58:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+C:\Users\teja6\Desktop\BTECH\SmartMart_Phase_8_Final\smartmart\src\pages\admin\shared.tsx
+   8:32  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+   8:38  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+   8:44  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+   9:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+  10:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+  11:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+C:\Users\teja6\Desktop\BTECH\SmartMart_Phase_8_Final\smartmart\src\pages\employee\shared.tsx
+  11:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+  12:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+  13:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+  96:14  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+✖ 12 problems (0 errors, 12 warnings)
+
+=== ISOLATED ===
+
+> smartmart@0.8.0 test:isolated
+> npm run test:static && npm run test:payments && npm run test:employee && npm run test:admin && npm run test:advanced && npm run test:release && npm run test:completion
+
+
+> smartmart@0.8.0 test:static
+> node --test tests/foundation.test.mjs tests/schema.test.mjs tests/storefront-static.test.mjs tests/checkout-static.test.mjs tests/employee-static.test.mjs tests/admin-static.test.mjs tests/advanced-static.test.mjs tests/release-static.test.mjs
+
+TAP version 13
+# Subtest: admin RPCs service only, explicit admin identity
+ok 1 - admin RPCs service only, explicit admin identity
+  ---
+  duration_ms: 4.6412
+  type: 'test'
+  ...
+# Subtest: idempotency and audit in single transaction
+ok 2 - idempotency and audit in single transaction
+  ---
+  duration_ms: 0.4746
+  type: 'test'
+  ...
+# Subtest: refund amount and stock invariant
+ok 3 - refund amount and stock invariant
+  ---
+  duration_ms: 0.5289
+  type: 'test'
+  ...
+# Subtest: no arbitrary role editing, delivery slot capacity respected
+ok 4 - no arbitrary role editing, delivery slot capacity respected
+  ---
+  duration_ms: 0.2996
+  type: 'test'
+  ...
+# Subtest: admin pages use protected routes
+ok 5 - admin pages use protected routes
+  ---
+  duration_ms: 1.5778
+  type: 'test'
+  ...
+# Subtest: database test plan matches assertions
+ok 6 - database test plan matches assertions
+  ---
+  duration_ms: 2.8006
+  type: 'test'
+  ...
+# Subtest: saved lists have ownership RLS and no client insert
+ok 7 - saved lists have ownership RLS and no client insert
+  ---
+  duration_ms: 3.4934
+  type: 'test'
+  ...
+# Subtest: cart additions reuse existing validation and atomic retry ledger
+ok 8 - cart additions reuse existing validation and atomic retry ledger
+  ---
+  duration_ms: 1.6457
+  type: 'test'
+  ...
+# Subtest: financial and stock writes are not introduced by loyalty or forecast
+ok 9 - financial and stock writes are not introduced by loyalty or forecast
+  ---
+  duration_ms: 1.1838
+  type: 'test'
+  ...
+# Subtest: AI only extracts terms and catalog provides candidates
+ok 10 - AI only extracts terms and catalog provides candidates
+  ---
+  duration_ms: 2.3464
+  type: 'test'
+  ...
+# Subtest: staff job is secret-protected and deduplicated
+ok 11 - staff job is secret-protected and deduplicated
+  ---
+  duration_ms: 1.8861
+  type: 'test'
+  ...
+# Subtest: forecast uses completed COD history and suppresses insufficient estimates
+ok 12 - forecast uses completed COD history and suppresses insufficient estimates
+  ---
+  duration_ms: 0.9096
+  type: 'test'
+  ...
+# Subtest: PWA does not cache private records
+ok 13 - PWA does not cache private records
+  ---
+  duration_ms: 1.9064
+  type: 'test'
+  ...
+# Subtest: database test plan matches assertions
+ok 14 - database test plan matches assertions
+  ---
+  duration_ms: 30.3555
+  type: 'test'
+  ...
+# Subtest: checkout shares cart lock and reserves under stock/slot locks
+ok 15 - checkout shares cart lock and reserves under stock/slot locks
+  ---
+  duration_ms: 1.834
+  type: 'test'
+  ...
+# Subtest: server owns amounts, snapshots, and idempotent order creation
+ok 16 - server owns amounts, snapshots, and idempotent order creation
+  ---
+  duration_ms: 0.3962
+  type: 'test'
+  ...
+# Subtest: payment mutation RPCs are service-only and no timeout release for linked Razorpay orders
+ok 17 - payment mutation RPCs are service-only and no timeout release for linked Razorpay orders
+  ---
+  duration_ms: 2.2677
+  type: 'test'
+  ...
+# Subtest: raw HMAC checked before parsing webhook and browser callback only reconciles
+ok 18 - raw HMAC checked before parsing webhook and browser callback only reconciles
+  ---
+  duration_ms: 8.4245
+  type: 'test'
+  ...
+# Subtest: pgTAP plan matches authored assertions
+ok 19 - pgTAP plan matches authored assertions
+  ---
+  duration_ms: 16.1074
+  type: 'test'
+  ...
+# Subtest: staff mutations service-only; authenticated actor independently retrieved
+ok 20 - staff mutations service-only; authenticated actor independently retrieved
+  ---
+  duration_ms: 3.6875
+  type: 'test'
+  ...
+# Subtest: atomic pack locks order and inventory and consumes held reservation once
+ok 21 - atomic pack locks order and inventory and consumes held reservation once
+  ---
+  duration_ms: 0.6198
+  type: 'test'
+  ...
+# Subtest: FEFO excludes expired and adjustment preserves reserved stock
+ok 22 - FEFO excludes expired and adjustment preserves reserved stock
+  ---
+  duration_ms: 0.5389
+  type: 'test'
+  ...
+# Subtest: COD is separate and assigned delivery authorization is rechecked
+ok 23 - COD is separate and assigned delivery authorization is rechecked
+  ---
+  duration_ms: 0.4607
+  type: 'test'
+  ...
+# Subtest: receiving and staff retries transactionally protected
+ok 24 - receiving and staff retries transactionally protected
+  ---
+  duration_ms: 0.4978
+  type: 'test'
+  ...
+# Subtest: new public tables have RLS and read-only grants
+ok 25 - new public tables have RLS and read-only grants
+  ---
+  duration_ms: 0.7632
+  type: 'test'
+  ...
+# Subtest: employee routes remain protected and SQL tests match plan
+ok 26 - employee routes remain protected and SQL tests match plan
+  ---
+  duration_ms: 12.5238
+  type: 'test'
+  ...
+# Subtest: required architecture and configuration files exist
+ok 27 - required architecture and configuration files exist
+  ---
+  duration_ms: 13.6853
+  type: 'test'
+  ...
+# Subtest: specified core dependencies declared
+ok 28 - specified core dependencies declared
+  ---
+  duration_ms: 1.419
+  type: 'test'
+  ...
+# Subtest: browser environment example contains public fields only
+ok 29 - browser environment example contains public fields only
+  ---
+  duration_ms: 8.2461
+  type: 'test'
+  ...
+# Subtest: staff routes require authorization and retain operational placeholders
+ok 30 - staff routes require authorization and retain operational placeholders
+  ---
+  duration_ms: 2.1806
+  type: 'test'
+  ...
+# Subtest: cancellation only permits unstarted payment and held reservations
+ok 31 - cancellation only permits unstarted payment and held reservations
+  ---
+  duration_ms: 2.3878
+  type: 'test'
+  ...
+# Subtest: return and review endpoints derive actor from auth and never write payments
+ok 32 - return and review endpoints derive actor from auth and never write payments
+  ---
+  duration_ms: 9.1456
+  type: 'test'
+  ...
+# Subtest: release mutation RPCs denied to browser roles
+ok 33 - release mutation RPCs denied to browser roles
+  ---
+  duration_ms: 8.5386
+  type: 'test'
+  ...
+# Subtest: stream limits protect ordinary requests and raw webhook body
+ok 34 - stream limits protect ordinary requests and raw webhook body
+  ---
+  duration_ms: 1.8757
+  type: 'test'
+  ...
+# Subtest: release pgTAP plan matches assertions
+ok 35 - release pgTAP plan matches assertions
+  ---
+  duration_ms: 7.636
+  type: 'test'
+  ...
+# Subtest: 43 declared tables are explicitly in RLS/revoke migration scope
+ok 36 - 43 declared tables are explicitly in RLS/revoke migration scope
+  ---
+  duration_ms: 3.3887
+  type: 'test'
+  ...
+# Subtest: eight roles and protected customer signup
+ok 37 - eight roles and protected customer signup
+  ---
+  duration_ms: 0.5712
+  type: 'test'
+  ...
+# Subtest: security definer functions have empty search paths
+ok 38 - security definer functions have empty search paths
+  ---
+  duration_ms: 0.4363
+  type: 'test'
+  ...
+# Subtest: no browser write grants for protected operational tables
+ok 39 - no browser write grants for protected operational tables
+  ---
+  duration_ms: 5.2139
+  type: 'test'
+  ...
+# Subtest: private storage buckets and no client upload policy
+ok 40 - private storage buckets and no client upload policy
+  ---
+  duration_ms: 0.5867
+  type: 'test'
+  ...
+# Subtest: pgTAP plan matches authored assertions
+ok 41 - pgTAP plan matches authored assertions
+  ---
+  duration_ms: 33.2881
+  type: 'test'
+  ...
+# Subtest: storefront routes and protected account routes wired
+ok 42 - storefront routes and protected account routes wired
+  ---
+  duration_ms: 5.2947
+  type: 'test'
+  ...
+# Subtest: catalog projection exposes no cost or internal inventory records
+ok 43 - catalog projection exposes no cost or internal inventory records
+  ---
+  duration_ms: 0.5485
+  type: 'test'
+  ...
+# Subtest: cart uses server identity, checks stock and removes direct browser writes
+ok 44 - cart uses server identity, checks stock and removes direct browser writes
+  ---
+  duration_ms: 0.6953
+  type: 'test'
+  ...
+# Subtest: storefront loads actual database data and private images
+ok 45 - storefront loads actual database data and private images
+  ---
+  duration_ms: 1.6997
+  type: 'test'
+  ...
+# Subtest: all new pgTAP assertions accounted for
+ok 46 - all new pgTAP assertions accounted for
+  ---
+  duration_ms: 10.7031
+  type: 'test'
+  ...
+1..46
+# tests 46
+# suites 0
+# pass 46
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 375.6677
+
+> smartmart@0.8.0 test:payments
+> node --experimental-strip-types --test tests/payment-provider.test.mjs
+
+TAP version 13
+# Subtest: HMAC verifies original bytes only
+ok 1 - HMAC verifies original bytes only
+  ---
+  duration_ms: 7.0058
+  type: 'test'
+  ...
+# Subtest: captured evidence requires exact references and currency
+ok 2 - captured evidence requires exact references and currency
+  ---
+  duration_ms: 0.4186
+  type: 'test'
+  ...
+# Subtest: authorized and failed events are not captures
+ok 3 - authorized and failed events are not captures
+  ---
+  duration_ms: 0.1005
+  type: 'test'
+  ...
+# Subtest: amount validation rejects unsafe and fractional values
+ok 4 - amount validation rejects unsafe and fractional values
+  ---
+  duration_ms: 0.1941
+  type: 'test'
+  ...
+# Subtest: mock provider has deterministic references, clearly isolated
+ok 5 - mock provider has deterministic references, clearly isolated
+  ---
+  duration_ms: 0.7501
+  type: 'test'
+  ...
+# Subtest: Razorpay rejects live and missing test keys
+ok 6 - Razorpay rejects live and missing test keys
+  ---
+  duration_ms: 0.1472
+  type: 'test'
+  ...
+# Subtest: Razorpay order creation uses authoritative amount and receipt
+ok 7 - Razorpay order creation uses authoritative amount and receipt
+  ---
+  duration_ms: 20.5191
+  type: 'test'
+  ...
+# Subtest: malformed gateway create result and timeout reject
+ok 8 - malformed gateway create result and timeout reject
+  ---
+  duration_ms: 0.5738
+  type: 'test'
+  ...
+# Subtest: reconciliation reads capture from server and refuses mismatches
+ok 9 - reconciliation reads capture from server and refuses mismatches
+  ---
+  duration_ms: 1.0571
+  type: 'test'
+  ...
+# Subtest: signed webhook evidence is cross-checked using test API credentials
+ok 10 - signed webhook evidence is cross-checked using test API credentials
+  ---
+  duration_ms: 1.452
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 221.9902
+
+> smartmart@0.8.0 test:employee
+> node --experimental-strip-types --test tests/employee-input.test.mjs
+
+TAP version 13
+# Subtest: only fixed commands, no role/payment injection
+ok 1 - only fixed commands, no role/payment injection
+  ---
+  duration_ms: 0.9376
+  type: 'test'
+  ...
+# Subtest: picking rejects non-integer and invalid item
+ok 2 - picking rejects non-integer and invalid item
+  ---
+  duration_ms: 0.208
+  type: 'test'
+  ...
+# Subtest: packing requires explicit confirmed FEFO allocation
+ok 3 - packing requires explicit confirmed FEFO allocation
+  ---
+  duration_ms: 0.1709
+  type: 'test'
+  ...
+# Subtest: stock validation requires signed integer and reason, batch for decreases
+ok 4 - stock validation requires signed integer and reason, batch for decreases
+  ---
+  duration_ms: 0.1218
+  type: 'test'
+  ...
+# Subtest: opening stock needs verified purchase date and valid expiry format
+ok 5 - opening stock needs verified purchase date and valid expiry format
+  ---
+  duration_ms: 1.6345
+  type: 'test'
+  ...
+# Subtest: COD amount is integer paise, no negative/fractional values
+ok 6 - COD amount is integer paise, no negative/fractional values
+  ---
+  duration_ms: 0.1454
+  type: 'test'
+  ...
+# Subtest: support and shifts require notes and fixed state names
+ok 7 - support and shifts require notes and fixed state names
+  ---
+  duration_ms: 0.1867
+  type: 'test'
+  ...
+# Subtest: role-aware navigation hides unrelated employee functions
+ok 8 - role-aware navigation hides unrelated employee functions
+  ---
+  duration_ms: 0.1871
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 260.1694
+
+> smartmart@0.8.0 test:admin
+> node --experimental-strip-types --test tests/admin-unit.test.mjs
+
+TAP version 13
+# Subtest: CSV escapes quotes and protects formulas
+ok 1 - CSV escapes quotes and protects formulas
+  ---
+  duration_ms: 1.0309
+  type: 'test'
+  ...
+# Subtest: refund evidence rejects mismatched amount, payment, currency, receipt and ID
+ok 2 - refund evidence rejects mismatched amount, payment, currency, receipt and ID
+  ---
+  duration_ms: 0.384
+  type: 'test'
+  ...
+# Subtest: refund status maps only known gateway states
+ok 3 - refund status maps only known gateway states
+  ---
+  duration_ms: 0.1212
+  type: 'test'
+  ...
+# Subtest: Razorpay rejects live keys
+ok 4 - Razorpay rejects live keys
+  ---
+  duration_ms: 0.4295
+  type: 'test'
+  ...
+# Subtest: refund creation uses deterministic key then independently fetches
+ok 5 - refund creation uses deterministic key then independently fetches
+  ---
+  duration_ms: 20.3443
+  type: 'test'
+  ...
+# Subtest: known gateway refund never POSTs again
+ok 6 - known gateway refund never POSTs again
+  ---
+  duration_ms: 0.5365
+  type: 'test'
+  ...
+# Subtest: network failure does not report success
+ok 7 - network failure does not report success
+  ---
+  duration_ms: 0.4559
+  type: 'test'
+  ...
+# Subtest: mock refunds require mock provider and explicit development enabling
+ok 8 - mock refunds require mock provider and explicit development enabling
+  ---
+  duration_ms: 0.15
+  type: 'test'
+  ...
+# Subtest: admin command inputs reject arbitrary fields and privileged role commands
+ok 9 - admin command inputs reject arbitrary fields and privileged role commands
+  ---
+  duration_ms: 0.6526
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 291.1984
+
+> smartmart@0.8.0 test:advanced
+> node --experimental-strip-types --test tests/advanced-unit.test.mjs
+
+TAP version 13
+# Subtest: catalog mode parses package counts and preserves weights
+ok 1 - catalog mode parses package counts and preserves weights
+  ---
+  duration_ms: 2.3596
+  type: 'test'
+  ...
+# Subtest: invalid or excessive quantities rejected
+ok 2 - invalid or excessive quantities rejected
+  ---
+  duration_ms: 0.3717
+  type: 'test'
+  ...
+# Subtest: cheapest available catalog candidate within budget
+ok 3 - cheapest available catalog candidate within budget
+  ---
+  duration_ms: 0.347
+  type: 'test'
+  ...
+# Subtest: no product invented on empty matches or insufficient budget
+ok 4 - no product invented on empty matches or insufficient budget
+  ---
+  duration_ms: 0.1481
+  type: 'test'
+  ...
+# Subtest: repeat variant cannot overcommit stock or budget
+ok 5 - repeat variant cannot overcommit stock or budget
+  ---
+  duration_ms: 0.2633
+  type: 'test'
+  ...
+# Subtest: invalid money and stock data excluded
+ok 6 - invalid money and stock data excluded
+  ---
+  duration_ms: 0.1412
+  type: 'test'
+  ...
+# Subtest: AI provider extracts only validated query and quantity
+ok 7 - AI provider extracts only validated query and quantity
+  ---
+  duration_ms: 22.7089
+  type: 'test'
+  ...
+# Subtest: AI failure or refusal not reported as successful result
+ok 8 - AI failure or refusal not reported as successful result
+  ---
+  duration_ms: 0.9795
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 298.1277
+
+> smartmart@0.8.0 test:release
+> node --experimental-strip-types --test tests/release-unit.test.mjs
+
+TAP version 13
+# Subtest: preserves original bytes for HMAC
+ok 1 - preserves original bytes for HMAC
+  ---
+  duration_ms: 39.6748
+  type: 'test'
+  ...
+# Subtest: rejects byte length, including multi-byte text
+ok 2 - rejects byte length, including multi-byte text
+  ---
+  duration_ms: 1.194
+  type: 'test'
+  ...
+# Subtest: rejects oversized chunked stream
+ok 3 - rejects oversized chunked stream
+  ---
+  duration_ms: 0.8598
+  type: 'test'
+  ...
+# Subtest: accepts exact boundary and empty requests
+ok 4 - accepts exact boundary and empty requests
+  ---
+  duration_ms: 0.5892
+  type: 'test'
+  ...
+# Subtest: rejects declared oversized content before reading
+ok 5 - rejects declared oversized content before reading
+  ---
+  duration_ms: 0.6283
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 577.8954
+
+> smartmart@0.8.0 test:completion
+> node --experimental-strip-types --test tests/completion.test.mjs
+
+TAP version 13
+# Subtest: completion migration uses empty search_path and service-only grants
+ok 1 - completion migration uses empty search_path and service-only grants
+  ---
+  duration_ms: 1.3848
+  type: 'test'
+  ...
+# Subtest: return inspection requires unopened condition and unexpired batch for restock
+ok 2 - return inspection requires unopened condition and unexpired batch for restock
+  ---
+  duration_ms: 0.1447
+  type: 'test'
+  ...
+# Subtest: completion pgTAP plan matches authored assertions
+ok 3 - completion pgTAP plan matches authored assertions
+  ---
+  duration_ms: 1.5946
+  type: 'test'
+  ...
+# Subtest: bulk catalog import validator enforces schema, pricing and SKU uniqueness
+ok 4 - bulk catalog import validator enforces schema, pricing and SKU uniqueness
+  ---
+  duration_ms: 0.4942
+  type: 'test'
+  ...
+# Subtest: image upload and return inspection input validators reject unsafe payloads
+ok 5 - image upload and return inspection input validators reject unsafe payloads
+  ---
+  duration_ms: 0.2612
+  type: 'test'
+  ...
+# Subtest: notification provider abstraction captures dev messages and handles external responses safely
+ok 6 - notification provider abstraction captures dev messages and handles external responses safely
+  ---
+  duration_ms: 36.6692
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 311.4168

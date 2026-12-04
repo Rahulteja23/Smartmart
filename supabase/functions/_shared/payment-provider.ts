@@ -5,7 +5,7 @@ export interface PaymentProvider {
  reconcile(orderRef:string,amount:number):Promise<Evidence[]>;
 }
 export function minor(value:unknown):number {if(typeof value!=='number'||!Number.isSafeInteger(value)||value<0||value>100000000)throw new Error('Invalid payment amount');return value;}
-export async function validHmac(body:Uint8Array,signature:string,secret:string){if(!/^[a-f0-9]{64}$/i.test(signature)||!secret)return false;const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(secret),{name:'HMAC',hash:'SHA-256'},false,['verify']);const bytes=Uint8Array.from(signature.match(/../g)!,x=>parseInt(x,16));return crypto.subtle.verify('HMAC',key,bytes,body);}
+export async function validHmac(body:Uint8Array,signature:string,secret:string){if(!/^[a-f0-9]{64}$/i.test(signature)||!secret)return false;const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(secret),{name:'HMAC',hash:'SHA-256'},false,['verify']);const bytes=Uint8Array.from(signature.match(/../g)!,x=>parseInt(x,16));return crypto.subtle.verify('HMAC',key,bytes,new Uint8Array(body));}
 export function captureEvidence(entity:Record<string,unknown>,eventId:string,expectedOrder?:string):Evidence|null {
  if(entity.currency!=='INR'||typeof entity.order_id!=='string'||!/^order_[A-Za-z0-9]+$/.test(entity.order_id)||typeof entity.id!=='string'||!/^pay_[A-Za-z0-9]+$/.test(entity.id)|| (expectedOrder&&entity.order_id!==expectedOrder))throw new Error('Payment reference mismatch');
  const kind=entity.status==='captured'&&entity.captured===true?'captured':entity.status==='failed'?'failed':entity.status==='authorized'?'authorized':null;

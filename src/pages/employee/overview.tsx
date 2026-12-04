@@ -1,14 +1,10 @@
-import { useState, useRef, type ReactNode, type FormEvent } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
 import { useAuth } from '@/features/auth-context';
 import { employeeNav, permitted } from '@/features/employee/navigation';
-import { fingerprint, loadAttempt, saveAttempt, type PendingAttempt } from '@/features/employee/retry';
-import { Button } from '@/components/ui/button';
-import { Feedback } from '@/components/products/catalog-ui';
-import { money, humanStatus } from '@/lib/storefront-utils';
+import { humanStatus } from '@/lib/storefront-utils';
 import * as api from '@/services/employee';
-import { field, panel, usePermissions, useStaffQuery, useAction, Header, Gate, Data, Form, Field, str } from './shared';
+import { panel, usePermissions, useStaffQuery, useAction, Header, Data, Form, Field, str } from './shared';
 export function EmployeeDashboard({ tasks = false }: {
     tasks?: boolean;
 }) { const p = usePermissions(); const auth = useAuth(); const canOrders = permitted(p, ['orders.read', 'orders.read_all', 'delivery.assigned']); const canStock = p.includes('inventory.read'); const canSupport = permitted(p, ['support.read_all', 'support.assigned']); const oq = useStaffQuery(['dashboard-orders'], () => api.orders(0, ['confirmed', 'picking', 'packed', 'dispatched']), canOrders); const iq = useStaffQuery(['dashboard-stock'], () => api.stock(), canStock); const sq = useStaffQuery(['dashboard-support'], api.tickets, canSupport); return <><Header title={tasks ? 'Work queue' : 'Employee overview'} description={`Signed in as ${auth.access?.role.replaceAll('_', ' ')}. Only authorized database records are shown.`}/><div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">{canOrders && <section className={panel}><h2 className="font-semibold">Active orders</h2><Data query={oq}>{rows => <p className="text-3xl font-bold">{rows.length}{rows.length === 30 ? '+' : ''}</p>}</Data><Link to="/employee/orders" className="underline">Open queue</Link></section>}{canStock && <section className={panel}><h2 className="font-semibold">Low / unreconciled stock (first 200)</h2><Data query={iq}>{rows => <p className="text-3xl font-bold">{rows.filter(x => x.sellable - x.reserved <= x.reorder_level || x.tracked !== x.on_hand).length}</p>}</Data><Link to="/employee/inventory" className="underline">Check stock</Link></section>}{canSupport && <section className={panel}><h2 className="font-semibold">Open support (first 100)</h2><Data query={sq}>{rows => <p className="text-3xl font-bold">{rows.filter(x => ['open', 'in_progress'].includes(x.status)).length}</p>}</Data><Link to="/employee/support" className="underline">Open tickets</Link></section>}</div><h2 className="mt-7 font-bold text-lg">Available workspaces</h2><div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3 mt-3">{employeeNav.filter(n => !['dashboard', 'tasks'].includes(n.path) && permitted(p, n.permissions)).map(n => <Link className="bg-white border rounded-xl p-4 font-semibold hover:bg-muted" key={n.path} to={`/employee/${n.path}`}>{n.label} →</Link>)}</div></>; }

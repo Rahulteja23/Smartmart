@@ -1,0 +1,25 @@
+
+> smartmart@0.8.0 test
+> vitest run
+
+
+ RUN  v3.2.7 C:/Users/teja6/Desktop/BTECH/SmartMart_Phase_8_Final/smartmart
+
+stderr | tests/routes.test.tsx > Storefront and protected routes > shows the storefront
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+ ✓ tests/routes.test.tsx (6 tests) 267ms
+stderr | tests/catalog-ui.test.tsx > Catalog presentation (mocked service responses only, not live integration) > displays a returned product and passes query filters to the service
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+ ✓ tests/catalog-ui.test.tsx (3 tests) 223ms
+ ✓ tests/storefront-utils.test.ts (4 tests) 4ms
+ ✓ tests/roles.test.ts (9 tests) 5ms
+
+ Test Files  4 passed (4)
+      Tests  22 passed (22)
+   Start at  09:36:03
+   Duration  15.00s (transform 463ms, setup 0ms, collect 2.93s, tests 500ms, environment 8.97s, prepare 933ms)
+

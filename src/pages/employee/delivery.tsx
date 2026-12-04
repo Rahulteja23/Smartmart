@@ -1,14 +1,9 @@
-import { useState, useRef, type ReactNode, type FormEvent } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
 import { useAuth } from '@/features/auth-context';
-import { employeeNav, permitted } from '@/features/employee/navigation';
-import { fingerprint, loadAttempt, saveAttempt, type PendingAttempt } from '@/features/employee/retry';
 import { Button } from '@/components/ui/button';
-import { Feedback } from '@/components/products/catalog-ui';
 import { money, humanStatus } from '@/lib/storefront-utils';
 import * as api from '@/services/employee';
-import { field, panel, usePermissions, useStaffQuery, useAction, Header, Gate, Data, Form, Field, str } from './shared';
+import { field, panel, usePermissions, useStaffQuery, useAction, Header, Data, Form, Field, str } from './shared';
 export function EmployeeDeliveries() { const p = usePermissions(); const auth = useAuth(); const q = useStaffQuery(['deliveries'], api.deliveries, p.includes('delivery.read_all') || p.includes('delivery.assigned')); const oq = useStaffQuery(['dispatch-queue'], () => api.orders(0, ['packed', 'dispatched']), p.includes('delivery.update_limited')); const staff = useStaffQuery(['staff'], api.staff, p.includes('delivery.assign')); const a = useAction(); return <><Header title="Delivery operations" description="Assign drivers, dispatch packed orders, and confirm physical handover and actual cash collection."/>{p.includes('delivery.update_limited') && !p.includes('delivery.read_all') ? <Data query={oq} empty={!oq.data?.length}>{rows => <div className="grid gap-3">{rows.map(o => <section className={panel} key={o.id}><Link to={`/employee/orders/${o.id}`}>{o.order_number}</Link><p>{humanStatus(o.status)}</p><Button disabled={a.busy || o.status !== 'packed'} onClick={() => void a.run('dispatch', { id: o.id })}>Dispatch assigned order</Button></section>)}</div>}</Data> : <Data query={q} empty={!q.data?.length}>{rows => <div className="grid gap-4">{rows.map(d => <DeliveryCard key={d.id} d={d} staff={staff.data ?? []} actor={auth.access?.userId ?? ''} permissions={p} a={a}/>)}</div>}</Data>}{a.feedback}</>; }
 function DeliveryCard({ d, staff, actor, permissions: p, a }: {
     d: api.Delivery;
